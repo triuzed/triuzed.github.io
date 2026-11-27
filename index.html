@@ -1,0 +1,184 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>TriuzedNetwork</title>
+<style type="text/css">
+body {
+  background: #f0f0f0;
+  color: #222;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  margin: 0;
+}
+#wrap {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 20px;
+}
+h1 { font-size: 24px; color: #003366; }
+#banner { text-align: center; margin-bottom: 20px; }
+#banner img { border: 1px solid #999; }
+#speed-result { font-weight: bold; }
+#mol-progress {
+  display: none;
+  width: 300px;
+  height: 16px;
+  border: 1px solid #999;
+  background: #fff;
+  vertical-align: middle;
+}
+#mol-bar { height: 100%; width: 0%; background: #003366; }
+hr { border: 0; border-top: 1px solid #ccc; margin: 20px 0; }
+</style>
+</head>
+<body>
+<div id="wrap">
+
+<div id="banner">
+  <img src="./baner/tn.jpg" width="468" height="60" alt="TriuzedNetwork">
+</div>
+
+<h1>TriuzedNetwork</h1>
+<hr>
+
+<h3>Ваш браузер</h3>
+<p id="browser-info">Определение браузера требует JavaScript.</p>
+
+<h3>Тест скорости интернета</h3>
+<p>Нажмите кнопку — страница скачает тестовый файл несколько раз и посчитает скорость.</p>
+<p>
+  <input type="button" value="Проверить скорость" onclick="runSpeedTest()">
+</p>
+<p id="speed-result"></p>
+
+<hr>
+
+<h3>Проект Molecule32</h3>
+<p>
+  <a href="http://triuzed.github.io" target="_blank">Molecule32</a> — прошивка для CYD 2432S028R.
+  На старых ПК сайт может не открыться, но вы можете самостоятельно скачать прошивку
+  в формате .bin. При слабой скорости подключения к интернету загрузка файла может
+  занять много времени.
+</p>
+<p>
+  <input type="button" value="Скачать прошивку (.bin)" onclick="downloadMolecule()">
+</p>
+<p>
+  <span id="mol-progress"><span id="mol-bar"></span></span>
+  <span id="mol-status"></span>
+</p>
+
+</div>
+
+<script type="text/javascript">
+// Определяем браузер по user agent
+function getBrowser() {
+  var ua = navigator.userAgent, m;
+  if ((m = ua.match(/Edg\/([\d.]+)/)))       return "Microsoft Edge " + m[1];
+  if ((m = ua.match(/OPR\/([\d.]+)/)))       return "Opera " + m[1];
+  if ((m = ua.match(/Firefox\/([\d.]+)/)))   return "Mozilla Firefox " + m[1];
+  if ((m = ua.match(/Chrome\/([\d.]+)/)))    return "Google Chrome " + m[1];
+  if ((m = ua.match(/Version\/([\d.]+).*Safari/))) return "Safari " + m[1];
+  if ((m = ua.match(/MSIE ([\d.]+)/)))       return "Internet Explorer " + m[1];
+  if (ua.indexOf("Trident/") != -1)          return "Internet Explorer 11";
+  return navigator.appName || "неизвестный браузер";
+}
+
+document.getElementById("browser-info").innerHTML =
+  "<b>" + getBrowser() + "</b><br>User-Agent: " + navigator.userAgent;
+
+// Тест скорости: три раза качаем ./baner/tn.jpg без кэша и меряем время
+function runSpeedTest() {
+  var out = document.getElementById("speed-result");
+  out.innerHTML = "Идет загрузка, подождите...";
+
+  var rounds = 3, done = 0, bytes = 0, ms = 0;
+
+  function finish() {
+    done++;
+    if (done < rounds) return;
+    if (bytes <= 0 || ms <= 0) {
+      out.innerHTML = "Не удалось выполнить тест. Проверьте, что файл ./baner/tn.jpg существует.";
+      return;
+    }
+    var mbps = bytes * 8 / (ms / 1000) / 1048576;
+    out.innerHTML = "Скорость: примерно <b>" + mbps.toFixed(2) + " Мбит/с</b> " +
+      "(" + bytes + " байт за " + ms + " мс)";
+  }
+
+  function download(n) {
+    var url = "./baner/tn.jpg?cache=" + (new Date()).getTime() + "_" + n;
+    var t0 = (new Date()).getTime();
+
+    var img = new Image();
+    img.onload = function () { bytes += 46080; ms += (new Date()).getTime() - t0; finish(); };
+    img.onerror = function () { finish(); };
+    img.src = url;
+  }
+
+  for (var i = 0; i < rounds; i++) download(i);
+}
+
+// Скачиваем прошивку: сначала грузим файл целиком в память страницы,
+// потом сохраняем на диск — так сохранение происходит мгновенно.
+function downloadMolecule() {
+  var bar = document.getElementById("mol-bar");
+  var box = document.getElementById("mol-progress");
+  var status = document.getElementById("mol-status");
+  var url = "http://triuzed.github.io/molecule/data/molecule32.bin";
+
+  box.style.display = "inline-block";
+  bar.style.width = "0%";
+  status.innerHTML = " Загрузка... 0%";
+
+  // В современных браузерах качаем через fetch с прогрессом
+  if (typeof fetch == "function") {
+    fetch(url)
+      .then(function (resp) {
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        var total = parseInt(resp.headers.get("Content-Length") || "0", 10);
+        if (!resp.body || typeof resp.body.getReader != "function") return resp.blob();
+
+        var reader = resp.body.getReader(), chunks = [], received = 0;
+        function pump() {
+          return reader.read().then(function (part) {
+            if (part.done) {
+              status.innerHTML = " Сохранение...";
+              return new Blob(chunks);
+            }
+            chunks.push(part.value);
+            received += part.value.length;
+            var pct = total > 0 ? Math.round(received * 100 / total) : 0;
+            bar.style.width = pct + "%";
+            status.innerHTML = " Загрузка... " + pct + "%";
+            return pump();
+          });
+        }
+        return pump();
+      })
+      .then(function (blob) {
+        bar.style.width = "100%";
+        status.innerHTML = " Готово";
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "molecule32.bin";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      })
+      .catch(function () {
+        box.style.display = "none";
+        status.innerHTML = " Ошибка загрузки, открываю прямую ссылку...";
+        window.location.href = url;
+      });
+  } else {
+    // Старые браузеры: fetch и blob нет, просто открываем файл напрямую
+    status.innerHTML = " Браузер не поддерживает загрузку с прогрессом, открываю прямую ссылку...";
+    window.location.href = url;
+  }
+}
+</script>
+
+</body>
+</html>
