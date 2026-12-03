@@ -2,128 +2,93 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TriuzedNetwork</title>
 <style>
-body{background:#000080 url('./images/bgold.png') repeat;margin:0;padding:0;min-height:100%;min-height:100vh}
-.page{max-width:700px;width:92%;margin:0 auto;padding:40px 0;padding:clamp(20px,6vw,60px) 0;text-align:center}
-h1{font-family:"Comic Sans MS","Comic Sans",cursive;color:#ffff00;font-size:44px;font-size:clamp(2rem,8vw,4rem);text-shadow:3px 3px 0 #f00,6px 6px 0 #000;margin:0 0 .5em;word-wrap:break-word}
-.caption{font-family:"Comic Sans MS","Comic Sans",cursive;color:#fff;font-size:15px;font-size:clamp(.9rem,3vw,1.1rem);margin-bottom:12px}
-.badge{display:inline-block;border:0}
-.badge img{width:88px;height:31px;max-width:100%;height:auto;image-rendering:-moz-crisp-edges;image-rendering:pixelated}
-.code-label{font-family:"Comic Sans MS","Comic Sans",cursive;color:#0f0;font-size:14px;font-size:clamp(.85rem,3vw,1rem);margin:28px 0 6px}
-.code-box{width:100%;max-width:560px;box-sizing:border-box;background:#000;color:#0f0;border:3px ridge #c0c0c0;font-family:"Courier New",Courier,monospace;font-size:12px;padding:8px;resize:none;overflow-x:auto}
-.snowflake{position:fixed;top:-20px;color:#fff;font-family:"Courier New",Courier,monospace;font-weight:bold;pointer-events:none;z-index:100;user-select:none;animation:snow-fall 10s linear infinite}
-@keyframes snow-fall{0%{transform:translate(0,-20px) rotate(0deg)}25%{transform:translate(-25px,25vh) rotate(90deg)}50%{transform:translate(25px,50vh) rotate(180deg)}75%{transform:translate(-25px,75vh) rotate(270deg)}100%{transform:translate(0,105vh) rotate(360deg)}}
-.garland{position:fixed;top:0;left:0;width:100%;text-align:center;font-family:"Courier New",Courier,monospace;font-weight:bold;font-size:18px;line-height:1;padding:4px 0 2px;white-space:nowrap;overflow:hidden;box-sizing:border-box;pointer-events:none;z-index:101}
-.garland .wire{color:#555}
-.garland .ascii-bulb{animation:blink 1.2s infinite;text-shadow:0 0 6px currentColor}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.2;text-shadow:none}}
-.wbtn{position:fixed;right:14px;bottom:14px;z-index:150;font-family:"Comic Sans MS","Comic Sans",cursive;font-size:14px;color:#0f0;background:#000080;border:3px ridge #c0c0c0;padding:8px 14px;cursor:pointer;text-shadow:1px 1px 0 #000}
-.wbtn:hover{color:#ff0;border-color:#ff0}
-.woverlay{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;background:rgba(0,0,0,.6);z-index:200;display:none;text-align:center;overflow-y:auto;padding:16px;box-sizing:border-box}
-.woverlay.open{display:block}
-.wmodal{display:inline-block;text-align:left;background:#000080 url('./images/bgold.png') repeat;border:4px ridge #c0c0c0;box-shadow:6px 6px 0 rgba(0,0,0,.7);max-width:360px;width:100%;margin:60px auto;margin:10vh auto;padding:16px 18px;box-sizing:border-box;font-family:"Comic Sans MS","Comic Sans",cursive;color:#fff}
-.wmodal h2{margin:0 0 4px;color:#ff0;font-size:18px;text-shadow:2px 2px 0 #f00}
-.wmodal .hint{font-size:12px;color:#c0c0c0;margin:0 0 12px}
-.wmodal .row{display:block;overflow:hidden;zoom:1;margin:10px 0;font-size:14px;cursor:pointer}
-.wmodal .row span{float:left;max-width:55%;padding-top:5px}
-.wmodal .row select{float:right;font-family:"Comic Sans MS","Comic Sans",cursive;font-size:13px;background:#000;color:#0f0;border:2px ridge #c0c0c0;padding:4px 6px}
-.wmodal .div{border:0;border-top:2px groove #c0c0c0;margin:12px 0}
-.wmodal .btns{text-align:right;margin-top:14px}
-.wmodal .btns button{display:inline-block;margin:4px 0 0 8px;font-family:"Comic Sans MS","Comic Sans",cursive;font-size:13px;color:#fff;background:#000080;border:3px ridge #c0c0c0;padding:6px 12px;cursor:pointer}
-.wmodal .btns button:hover{color:#ff0;border-color:#ff0}
-.wmodal .btns .primary{color:#0f0}
+  body {
+    background-color: #000080;
+    background-image: url('./images/bgold.png');
+    background-repeat: repeat;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+  }
+  .page {
+    max-width: 700px;
+    width: 92%;
+    margin: 0 auto;
+    padding: clamp(10px, 3vw, 28px) 0 clamp(20px, 6vw, 60px) 0;
+    text-align: center;
+  }
+  h1 {
+    font-family: "Comic Sans MS", "Comic Sans", cursive;
+    color: #ffff00;
+    font-size: clamp(2rem, 8vw, 4rem);
+    text-shadow: 3px 3px 0 #ff0000, 6px 6px 0 #000000;
+    margin: 0 0 0.5em 0;
+    word-wrap: break-word;
+  }
+  .caption {
+    font-family: "Comic Sans MS", "Comic Sans", cursive;
+    color: #ffffff;
+    font-size: clamp(0.9rem, 3vw, 1.1rem);
+    margin-bottom: 12px;
+  }
+  .badge {
+    display: inline-block;
+    border: 0;
+  }
+  .badge img {
+    width: 88px;
+    height: 31px;
+    max-width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+  }
+  .garland-img {
+    display: block;
+    margin: 0 auto 4px auto;
+    max-width: 100%;
+    height: auto;
+  }
+  .code-label {
+    font-family: "Comic Sans MS", "Comic Sans", cursive;
+    color: #00ff00;
+    font-size: clamp(0.85rem, 3vw, 1rem);
+    margin: 28px 0 6px 0;
+  }
+  .code-box {
+    width: 100%;
+    max-width: 560px;
+    box-sizing: border-box;
+    background: #000000;
+    color: #00ff00;
+    border: 3px ridge #c0c0c0;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12px;
+    padding: 8px;
+    resize: none;
+    overflow-x: auto;
+  }
+
 </style>
 </head>
 <body>
-<div class="page">
-  <h1>TriuzedNetwork</h1>
-  <p class="caption">Поставь нашу кнопочку к себе на сайт!</p>
-  <a class="badge" href="#"><img src="./images/triuzedOG.gif" alt="TriuzedNetwork" width="88" height="31"></a>
-  <p style="margin:10px 0 0 0"><img class="badge" src="./images/better.gif" alt="Better" width="88" height="31"></p>
-  <p class="code-label">Код для вставки:</p>
-  <textarea class="code-box" rows="3" readonly onclick="this.select()">&lt;a href="http://triuzed.net"&gt;&lt;img src="./images/triuzedOG.gif" width="88" height="31" border="0" alt="TriuzedNetwork"&gt;&lt;/a&gt;</textarea>
-</div>
+  <div class="page">
+    <img class="garland-img" src="./images/gerland.gif" alt="Гирлянда">
 
-<button type="button" class="wbtn" id="wBtn">* Настройки зимы</button>
+    <h1>TriuzedNetwork</h1>
 
-<div class="woverlay" id="wOv">
-  <div class="wmodal" role="dialog">
-    <h2>Настройки зимы</h2>
-    <p class="hint">Снег и гирлянда зимой включаются сами, но ты можешь настроить их как хочешь.</p>
-    <label class="row"><span>Зимнее оформление</span>
-      <select id="wEn"><option value="auto">Как зимой</option><option value="on">Всегда включено</option><option value="off">Выключено</option></select></label>
-    <label class="row"><span>Снег</span>
-      <select id="wSn"><option value="on">Падает</option><option value="off">Выключен</option></select></label>
-    <label class="row"><span>Плотность снега</span>
-      <select id="wDe"><option value="few">Мало</option><option value="normal">Средне</option><option value="many">Много</option></select></label>
-    <label class="row"><span>Скорость снега</span>
-      <select id="wSp"><option value="slow">Медленно</option><option value="normal">Средне</option><option value="fast">Быстро</option></select></label>
-    <hr class="div">
-    <label class="row"><span>Гирлянда</span>
-      <select id="wGa"><option value="on">Горит</option><option value="off">Выключена</option></select></label>
-    <div class="btns">
-      <button type="button" id="wRe">Сбросить</button>
-      <button type="button" class="primary" id="wOk">Готово</button>
-    </div>
+    <p class="caption">Поставь нашу кнопочку к себе на сайт!</p>
+
+    <a class="badge" href="#"><img src="./images/triuzedOG.gif" alt="TriuzedNetwork" width="88" height="31"></a>
+
+    <p style="margin: 10px 0 0 0;">
+      <img class="badge" src="./images/better.gif" alt="Better" width="88" height="31">
+    </p>
+
+    <p class="code-label">Код для вставки:</p>
+    <textarea class="code-box" rows="3" readonly onclick="this.select()">&lt;a href="http://triuzed.net"&gt;&lt;img src="./images/triuzedOG.gif" width="88" height="31" border="0" alt="TriuzedNetwork"&gt;&lt;/a&gt;</textarea>
   </div>
-</div>
-
-<script>
-// Снег + гирлянда + настройки. ES5, без querySelectorAll/classList/URLSearchParams.
-// Зима = дек(11), янв(0), фев(1). Проверка: ?winter=1 или ?winter=0
-(function(){
-var K='triuzedWinterSettings',D={enabled:'auto',snow:'on',density:'normal',speed:'normal',garland:'on'};
-function def(){var o={},k;for(k in D)o[k]=D[k];return o}
-var S=def(),k,p;
-try{p=JSON.parse(window.localStorage.getItem(K))}catch(e){p=null}
-if(p)for(k in D)if(p[k]!=null)S[k]=p[k];
-function save(){try{window.localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-function $(id){return document.getElementById(id)}
-function q(n){var m=window.location.search.match(new RegExp('[?&]'+n+'=([^&#]*)'));return m?m[1]:null}
-function hC(el,c){return(' '+el.className+' ').indexOf(' '+c+' ')>-1}
-function aC(el,c){if(!hC(el,c))el.className+=(el.className?' ':'')+c}
-function rC(el,c){el.className=(' '+el.className+' ').replace(' '+c+' ',' ').replace(/^\s+|\s+$/g,'')}
-function on(el,t,f){if(el.addEventListener)el.addEventListener(t,f,false);else if(el.attachEvent)el.attachEvent('on'+t,function(){var e=window.event||{};if(!e.target&&e.srcElement)e.target=e.srcElement;f(e)})}
-function wW(){return window.innerWidth||document.documentElement.clientWidth||1000}
-function wH(){return window.innerHeight||document.documentElement.clientHeight||800}
-var mn=new Date().getMonth(),win=(mn==11||mn<2);
-if(q('winter')==='0')win=false;if(q('winter')==='1')win=true;
-var N={few:[10,20],normal:[25,45],many:[50,90]},V={slow:1.7,normal:1,fast:.55};
-var anim=(function(){var d=document.createElement('div'),pr=['animationName','webkitAnimationName','MozAnimationName','OAnimationName','msAnimationName'],i;for(i=0;i<pr.length;i++)if(d.style[pr[i]]!==undefined)return true;return false})();
-var fe=[],fd=[],tm=null;
-function isOn(){return S.enabled=='on'||(S.enabled!='off'&&win)}
-function kill(){if(tm){clearInterval(tm);tm=null}fe=[];fd=[];var a=document.getElementsByTagName('*'),r=/\b(snowflake|garland)\b/,i;for(i=a.length-1;i>=0;i--)if(r.test(a[i].className))a[i].parentNode.removeChild(a[i])}
-function snow(){var c=['*','*','.','o','+'],pd=N[S.density]||N.normal,n=wW()<600?pd[0]:pd[1],v=V[S.speed]||1,i,f,t;
-for(i=0;i<n;i++){f=document.createElement('div');f.className='snowflake';t=c[Math.random()*5|0];
-if('textContent'in f)f.textContent=t;else f.appendChild(document.createTextNode(t));
-f.style.left=(Math.random()*100)+'vw';f.style.fontSize=(10+Math.random()*14)+'px';f.style.opacity=(.5+Math.random()*.5).toFixed(2);
-f.style.animationDuration=((6+Math.random()*10)*v)+'s';f.style.animationDelay=(-Math.random()*16*v)+'s';
-document.body.appendChild(f);fe.push(f);
-if(!anim)fd.push({e:f,x:Math.random()*wW(),y:Math.random()*-60,v:(.7+Math.random()*1.3)/v,d:(Math.random()-.5)*.6});}
-if(!anim&&fd.length)start();else if(anim)setTimeout(check,1200)}
-// если браузер заявил поддержку анимаций, но они не работают — включаем JS-снег
-function check(){if(!anim||!fe.length)return;var t=null;try{var s=document.defaultView.getComputedStyle(fe[0]);t=s.transform||s.webkitTransform||s.MozTransform||s.msTransform||s.OTransform}catch(e){}
-if(!t||t=='none'){anim=false;for(var i=0;i<fe.length;i++)fd.push({e:fe[i],x:Math.random()*wW(),y:Math.random()*-60,v:(.7+Math.random()*1.3)/(V[S.speed]||1),d:(Math.random()-.5)*.6});start()}}
-function start(){if(tm)return;tm=setInterval(function(){var h=wH(),w=wW(),i,s;for(i=0;i<fd.length;i++){s=fd[i];s.y+=s.v;s.x+=s.d;if(s.x<0)s.x=w-5;if(s.x>w)s.x=0;if(s.y>h+20){s.y=-20;s.x=Math.random()*w}s.e.style.top=s.y+'px';s.e.style.left=s.x+'px'}},40)}
-function garl(){var C=['#f00','#fc0','#0c0','#09f','#f3c'],b=['o','O','*','@'],g=document.createElement('div'),st=Math.max(wW()/24|0,20),h='',j;
-g.className='garland';
-for(j=0;j<st;j++)h+=j%2?'<span class="ascii-bulb" style="color:'+C[(j>>1)%5]+';animation-delay:'+((j>>1)%3*.4)+'s">'+b[Math.random()*4|0]+'</span>':'<span class="wire">-</span>';
-g.innerHTML=h;document.body.appendChild(g)}
-function apply(){kill();if(!isOn())return;if(S.snow=='on')snow();if(S.garland=='on')garl()}
-var ov=$('wOv'),sel={enabled:$('wEn'),snow:$('wSn'),density:$('wDe'),speed:$('wSp'),garland:$('wGa')};
-function sync(){for(var k2 in sel)sel[k2].value=S[k2]}
-function grab(){for(var k3 in sel)S[k3]=sel[k3].value;save()}
-function hide(){rC(ov,'open')}
-on($('wBtn'),'click',function(){sync();aC(ov,'open')});
-on($('wOk'),'click',function(){hide();grab();apply()});
-on($('wRe'),'click',function(){S=def();try{window.localStorage.removeItem(K)}catch(e){}sync();apply()});
-on(ov,'click',function(e){if((e.target||e.srcElement)===ov){hide();grab();apply()}});
-on(document,'keydown',function(e){var c=(e.keyCode||e.which)==27;if(c&&hC(ov,'open')){hide();grab();apply()}});
-apply();
-})();
-</script>
 </body>
 </html> 
