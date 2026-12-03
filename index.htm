@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TriuzedNetwork</title>
 <style>
@@ -11,18 +12,21 @@
     background-repeat: repeat;
     margin: 0;
     padding: 0;
+    min-height: 100%;
     min-height: 100vh;
   }
   .page {
     max-width: 700px;
     width: 92%;
     margin: 0 auto;
+    padding: 40px 0;
     padding: clamp(20px, 6vw, 60px) 0;
     text-align: center;
   }
   h1 {
     font-family: "Comic Sans MS", "Comic Sans", cursive;
     color: #ffff00;
+    font-size: 44px;
     font-size: clamp(2rem, 8vw, 4rem);
     text-shadow: 3px 3px 0 #ff0000, 6px 6px 0 #000000;
     margin: 0 0 0.5em 0;
@@ -31,6 +35,7 @@
   .caption {
     font-family: "Comic Sans MS", "Comic Sans", cursive;
     color: #ffffff;
+    font-size: 15px;
     font-size: clamp(0.9rem, 3vw, 1.1rem);
     margin-bottom: 12px;
   }
@@ -43,17 +48,22 @@
     height: 31px;
     max-width: 100%;
     height: auto;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: -o-crisp-edges;
     image-rendering: pixelated;
   }
   .code-label {
     font-family: "Comic Sans MS", "Comic Sans", cursive;
     color: #00ff00;
+    font-size: 14px;
     font-size: clamp(0.85rem, 3vw, 1rem);
     margin: 28px 0 6px 0;
   }
   .code-box {
     width: 100%;
     max-width: 560px;
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
     box-sizing: border-box;
     background: #000000;
     color: #00ff00;
@@ -74,6 +84,9 @@
     font-weight: bold;
     pointer-events: none;
     z-index: 100;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
     user-select: none;
     animation-name: snow-fall;
     animation-timing-function: linear;
@@ -99,6 +112,8 @@
     padding: 4px 0 2px 0;
     white-space: nowrap;
     overflow: hidden;
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
     box-sizing: border-box;
     pointer-events: none;
     z-index: 101;
@@ -108,6 +123,138 @@
   @keyframes blink {
     0%, 100% { opacity: 1; }
     50%      { opacity: 0.2; text-shadow: none; }
+  }
+
+  /* ===== Кнопка настроек зимы ===== */
+  .winter-settings-btn {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    z-index: 150;
+    font-family: "Comic Sans MS", "Comic Sans", cursive;
+    font-size: 14px;
+    color: #00ff00;
+    background-color: #000080;
+    border: 3px ridge #c0c0c0;
+    padding: 8px 14px;
+    cursor: pointer;
+    text-shadow: 1px 1px 0 #000000;
+  }
+  .winter-settings-btn:hover {
+    color: #ffff00;
+    border-color: #ffff00;
+  }
+  .winter-settings-btn:active {
+    border-style: groove;
+  }
+
+  /* ===== Модальное окно настроек (в стиле сайта, не системное) ===== */
+  /* Центрирование без flexbox: display:table-cell не нужен —
+     overlay центрирует inline-block модалку через text-align. */
+  .winter-modal-overlay {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: #000000;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 200;
+    display: none;
+    text-align: center;
+    overflow-y: auto;
+    padding: 16px;
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box;
+  }
+  .winter-modal-overlay.open {
+    display: block;
+  }
+  .winter-modal {
+    display: inline-block;
+    text-align: left;
+    background-color: #000080;
+    background-image: url('./images/bgold.png');
+    background-repeat: repeat;
+    border: 4px ridge #c0c0c0;
+    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.7);
+    max-width: 360px;
+    width: 100%;
+    margin: 60px auto;
+    margin: 10vh auto;
+    padding: 16px 18px;
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box;
+    font-family: "Comic Sans MS", "Comic Sans", cursive;
+    color: #ffffff;
+  }
+  .winter-modal h2 {
+    margin: 0 0 4px 0;
+    color: #ffff00;
+    font-size: 18px;
+    text-shadow: 2px 2px 0 #ff0000;
+  }
+  .winter-modal .modal-hint {
+    font-size: 12px;
+    color: #c0c0c0;
+    margin: 0 0 12px 0;
+  }
+  /* Строки "название — контрол": float вместо flex (IE8+) */
+  .winter-modal .row {
+    margin: 10px 0;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .winter-modal .row:after {
+    content: "";
+    display: table;
+    clear: both;
+  }
+  .winter-modal .row > span {
+    float: left;
+    max-width: 55%;
+    padding-top: 5px;
+  }
+  .winter-modal .row > select {
+    float: right;
+    font-family: "Comic Sans MS", "Comic Sans", cursive;
+    font-size: 13px;
+    background: #000000;
+    color: #00ff00;
+    border: 2px ridge #c0c0c0;
+    padding: 4px 6px;
+  }
+  .winter-modal .divider {
+    border: 0;
+    border-top: 2px groove #c0c0c0;
+    margin: 12px 0;
+  }
+  .winter-modal .buttons {
+    text-align: right;
+    margin-top: 14px;
+  }
+  .winter-modal .buttons button {
+    display: inline-block;
+    margin: 4px 0 0 8px;
+    font-family: "Comic Sans MS", "Comic Sans", cursive;
+    font-size: 13px;
+    color: #ffffff;
+    background-color: #000080;
+    border: 3px ridge #c0c0c0;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+  .winter-modal .buttons button:hover {
+    color: #ffff00;
+    border-color: #ffff00;
+  }
+  .winter-modal .buttons button:active {
+    border-style: groove;
+  }
+  .winter-modal .buttons .primary {
+    color: #00ff00;
   }
 
 </style>
@@ -128,53 +275,316 @@
     <textarea class="code-box" rows="3" readonly onclick="this.select()">&lt;a href="http://triuzed.net"&gt;&lt;img src="./images/triuzedOG.gif" width="88" height="31" border="0" alt="TriuzedNetwork"&gt;&lt;/a&gt;</textarea>
   </div>
 
+  <!-- Кнопка настроек зимнего оформления -->
+  <button type="button" class="winter-settings-btn" id="winterSettingsBtn">* Настройки зимы</button>
+
+  <!-- Модальное окно настроек -->
+  <div class="winter-modal-overlay" id="winterModalOverlay">
+    <div class="winter-modal" role="dialog" aria-modal="true" aria-labelledby="winterModalTitle">
+      <h2 id="winterModalTitle">Настройки зимы</h2>
+      <p class="modal-hint">Снег и гирлянда зимой включаются сами, но ты можешь настроить их как хочешь.</p>
+
+      <label class="row"><span>Зимнее оформление</span>
+        <select id="wSetEnabled">
+          <option value="auto">Как зимой</option>
+          <option value="on">Всегда включено</option>
+          <option value="off">Выключено</option>
+        </select>
+      </label>
+
+      <label class="row"><span>Снег</span>
+        <select id="wSetSnow">
+          <option value="on">Падает</option>
+          <option value="off">Выключен</option>
+        </select>
+      </label>
+
+      <label class="row"><span>Плотность снега</span>
+        <select id="wSetDensity">
+          <option value="few">Мало</option>
+          <option value="normal">Средне</option>
+          <option value="many">Много</option>
+        </select>
+      </label>
+
+      <label class="row"><span>Скорость снега</span>
+        <select id="wSetSpeed">
+          <option value="slow">Медленно</option>
+          <option value="normal">Средне</option>
+          <option value="fast">Быстро</option>
+        </select>
+      </label>
+
+      <hr class="divider">
+
+      <label class="row"><span>Гирлянда</span>
+        <select id="wSetGarland">
+          <option value="on">Горит</option>
+          <option value="off">Выключена</option>
+        </select>
+      </label>
+
+      <div class="buttons">
+        <button type="button" id="wSetReset">Сбросить</button>
+        <button type="button" class="primary" id="wSetClose">Готово</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // Зимнее оформление: снег + гирлянда.
+    // Зимнее оформление: снег + гирлянда + окно настроек.
     // Зима = декабрь (11), январь (0), февраль (1).
     // Для проверки вне сезона открой страницу с ?winter=1
+    // Код написан на ES5 и работает в старых браузерах (IE9+,
+    // для IE8 есть деградация через attachEvent).
     (function () {
-      var now = new Date();
-      var month = now.getMonth();
-      var isWinter = (month === 11 || month === 0 || month === 1);
-      var params = new URLSearchParams(window.location.search);
-      if (params.get('winter') === '0') isWinter = false;
-      if (params.get('winter') === '1') isWinter = true;
-      if (!isWinter) return;
+      var STORAGE_KEY = 'triuzedWinterSettings';
 
-      // ASCII-снежинки
-      var flakes = ['*', '*', '.', 'o', '+'];
-      var count = window.innerWidth < 600 ? 25 : 45;
-      for (var i = 0; i < count; i++) {
-        var f = document.createElement('div');
-        f.className = 'snowflake';
-        f.textContent = flakes[Math.floor(Math.random() * flakes.length)];
-        f.style.left = (Math.random() * 100) + 'vw';
-        f.style.fontSize = (10 + Math.random() * 14) + 'px';
-        f.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
-        f.style.animationDuration = (6 + Math.random() * 10) + 's';
-        f.style.animationDelay = (-Math.random() * 16) + 's';
-        document.body.appendChild(f);
+      var defaults = { enabled: 'auto', snow: 'on', density: 'normal', speed: 'normal', garland: 'on' };
+      var settings = loadSettings();
+
+      // ----- Хелперы совместимости (вместо URLSearchParams, classList, e.key) -----
+      function getQueryParam(name) {
+        var m = window.location.search.match(new RegExp('[?&]' + name + '=([^&#]*)'));
+        return m ? m[1] : null;
       }
-
-      // ASCII-гирлянда: -o-oOo-o- в моноширинном шрифте
-      var colors = ['#ff0000', '#ffcc00', '#00cc00', '#0099ff', '#ff33cc'];
-      var bulbChars = ['o', 'O', '*', '@'];
-      var g = document.createElement('div');
-      g.className = 'garland';
-      var step = Math.max(Math.floor(window.innerWidth / 24), 20);
-      var html = '';
-      for (var j = 0; j < step; j++) {
-        if (j % 2 === 0) {
-          html += '<span class="wire">-</span>';
-        } else {
-          var c = colors[(j >> 1) % colors.length];
-          var ch = bulbChars[Math.floor(Math.random() * bulbChars.length)];
-          html += '<span class="ascii-bulb" style="color:' + c + ';animation-delay:' + ((j >> 1) % 3 * 0.4) + 's">' + ch + '</span>';
+      function hasClass(el, c) {
+        if (el.classList) return el.classList.contains(c);
+        return (' ' + el.className + ' ').indexOf(' ' + c + ' ') !== -1;
+      }
+      function addClass(el, c) {
+        if (el.classList) { el.classList.add(c); return; }
+        if (!hasClass(el, c)) el.className += (el.className ? ' ' : '') + c;
+      }
+      function removeClass(el, c) {
+        if (el.classList) { el.classList.remove(c); return; }
+        el.className = (' ' + el.className + ' ')
+          .replace(' ' + c + ' ', ' ')
+          .replace(/^\s+|\s+$/g, '');
+      }
+      function on(el, type, fn) {
+        if (el.addEventListener) { el.addEventListener(type, fn, false); return; }
+        if (el.attachEvent) {
+          el.attachEvent('on' + type, function () {
+            var e = window.event || {};
+            if (!e.target && e.srcElement) e.target = e.srcElement;
+            fn(e);
+          });
         }
       }
-      g.innerHTML = html;
-      document.body.appendChild(g);
+      function setNodeText(el, text) {
+        // textContent нет в IE8 — используем текстовый узел
+        if ('textContent' in el) el.textContent = text;
+        else if ('innerText' in el) el.innerText = text;
+        else el.appendChild(document.createTextNode(text));
+      }
+      function viewHeight() {
+        return window.innerHeight || document.documentElement.clientHeight || 800;
+      }
+      function viewWidth() {
+        return window.innerWidth || document.documentElement.clientWidth || 1000;
+      }
+
+      // Есть ли поддержка CSS-анимаций; если нет — снег двигаем на JS
+      var cssAnimations = (function () {
+        var el = document.createElement('div');
+        var props = ['animationName', 'webkitAnimationName', 'MozAnimationName', 'OAnimationName', 'msAnimationName'];
+        for (var i = 0; i < props.length; i++) {
+          if (el.style[props[i]] !== undefined) return true;
+        }
+        return false;
+      })();
+
+      // ----- Настройки (localStorage с защитой для старых браузеров) -----
+      function loadSettings() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return clone(defaults);
+          var parsed = JSON.parse(raw);
+          var out = clone(defaults);
+          for (var k in defaults) {
+            if (Object.prototype.hasOwnProperty.call(parsed, k) && parsed[k] !== null) out[k] = parsed[k];
+          }
+          return out;
+        } catch (e) {
+          return clone(defaults);
+        }
+      }
+      function clone(obj) {
+        var o = {};
+        for (var k in obj) o[k] = obj[k];
+        return o;
+      }
+      function saveSettings() {
+        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch (e) {}
+      }
+
+      var autoWinter = (new Date().getMonth() === 11 || new Date().getMonth() === 0 || new Date().getMonth() === 1);
+      if (getQueryParam('winter') === '0') autoWinter = false;
+      if (getQueryParam('winter') === '1') autoWinter = true;
+
+      var DENSITY_COUNT = { few: [10, 20], normal: [25, 45], many: [50, 90] }; // [мобилка, десктоп]
+      var SPEED_MULT = { slow: 1.7, normal: 1, fast: 0.55 };
+
+      function isDecorationOn() {
+        if (settings.enabled === 'on') return true;
+        if (settings.enabled === 'off') return false;
+        return autoWinter; // 'auto'
+      }
+
+      // ----- Построение оформления -----
+      var jsFlakes = [];
+      var jsSnowTimer = null;
+
+      function clearDecor() {
+        stopJsSnow();
+        jsFlakes = [];
+        var old = document.querySelectorAll('.snowflake, .garland');
+        for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+      }
+
+      function buildSnow() {
+        var pair = DENSITY_COUNT[settings.density] || DENSITY_COUNT.normal;
+        var count = viewWidth() < 600 ? pair[0] : pair[1];
+        var mult = SPEED_MULT[settings.speed] || SPEED_MULT.normal;
+        var flakes = ['*', '*', '.', 'o', '+'];
+        for (var i = 0; i < count; i++) {
+          var f = document.createElement('div');
+          f.className = 'snowflake';
+          setNodeText(f, flakes[Math.floor(Math.random() * flakes.length)]);
+          f.style.left = (Math.random() * 100) + 'vw';
+          f.style.fontSize = (10 + Math.random() * 14) + 'px';
+          f.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+          f.style.animationDuration = ((6 + Math.random() * 10) * mult) + 's';
+          f.style.animationDelay = (-Math.random() * 16 * mult) + 's';
+          document.body.appendChild(f);
+          // Фолбэк для браузеров без CSS-анимаций
+          if (!cssAnimations) {
+            jsFlakes.push({
+              el: f,
+              x: Math.random() * viewWidth(),
+              y: Math.random() * -60,
+              vy: (0.7 + Math.random() * 1.3) / mult,
+              drift: (Math.random() - 0.5) * 0.6
+            });
+          }
+        }
+        if (!cssAnimations && jsFlakes.length) startJsSnow();
+      }
+
+      // JS-анимация снега для старых браузеров (IE9 и др. без CSS @keyframes)
+      function startJsSnow() {
+        if (jsSnowTimer) return;
+        jsSnowTimer = setInterval(function () {
+          var h = viewHeight();
+          var w = viewWidth();
+          for (var i = 0; i < jsFlakes.length; i++) {
+            var s = jsFlakes[i];
+            s.y += s.vy;
+            s.x += s.drift;
+            if (s.x < 0) s.x = w - 5;
+            if (s.x > w) s.x = 0;
+            if (s.y > h + 20) { s.y = -20; s.x = Math.random() * w; }
+            s.el.style.top = s.y + 'px';
+            s.el.style.left = s.x + 'px';
+          }
+        }, 40);
+      }
+      function stopJsSnow() {
+        if (jsSnowTimer) { clearInterval(jsSnowTimer); jsSnowTimer = null; }
+      }
+
+      function buildGarland() {
+        var colors = ['#ff0000', '#ffcc00', '#00cc00', '#0099ff', '#ff33cc'];
+        var bulbChars = ['o', 'O', '*', '@'];
+        var g = document.createElement('div');
+        g.className = 'garland';
+        var step = Math.max(Math.floor(viewWidth() / 24), 20);
+        var html = '';
+        for (var j = 0; j < step; j++) {
+          if (j % 2 === 0) {
+            html += '<span class="wire">-</span>';
+          } else {
+            var c = colors[(j >> 1) % colors.length];
+            var ch = bulbChars[Math.floor(Math.random() * bulbChars.length)];
+            html += '<span class="ascii-bulb" style="color:' + c + ';animation-delay:' + ((j >> 1) % 3 * 0.4) + 's">' + ch + '</span>';
+          }
+        }
+        g.innerHTML = html;
+        document.body.appendChild(g);
+      }
+
+      function applyDecor() {
+        clearDecor();
+        if (!isDecorationOn()) return;
+        if (settings.snow === 'on') buildSnow();
+        if (settings.garland === 'on') buildGarland();
+      }
+
+      // ----- Окно настроек -----
+      var btn = document.getElementById('winterSettingsBtn');
+      var overlay = document.getElementById('winterModalOverlay');
+      var selEnabled = document.getElementById('wSetEnabled');
+      var selSnow = document.getElementById('wSetSnow');
+      var selDensity = document.getElementById('wSetDensity');
+      var selSpeed = document.getElementById('wSetSpeed');
+      var selGarland = document.getElementById('wSetGarland');
+
+      function openModal() {
+        selEnabled.value = settings.enabled;
+        selSnow.value = settings.snow;
+        selDensity.value = settings.density;
+        selSpeed.value = settings.speed;
+        selGarland.value = settings.garland;
+        addClass(overlay, 'open');
+      }
+      function closeModal() {
+        removeClass(overlay, 'open');
+      }
+      function applyFromModal() {
+        settings.enabled = selEnabled.value;
+        settings.snow = selSnow.value;
+        settings.density = selDensity.value;
+        settings.speed = selSpeed.value;
+        settings.garland = selGarland.value;
+        saveSettings();
+        applyDecor();
+      }
+      function syncModalValues() {
+        selEnabled.value = settings.enabled;
+        selSnow.value = settings.snow;
+        selDensity.value = settings.density;
+        selSpeed.value = settings.speed;
+        selGarland.value = settings.garland;
+      }
+
+      on(btn, 'click', openModal);
+      on(document.getElementById('wSetClose'), 'click', function () {
+        applyFromModal();
+        closeModal();
+      });
+      on(document.getElementById('wSetReset'), 'click', function () {
+        settings = clone(defaults);
+        try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        syncModalValues();
+        applyDecor();
+      });
+
+      // Закрытие по клику на фон (e.target для attachEvent уже нормализован)
+      on(overlay, 'click', function (e) {
+        var t = e.target || e.srcElement;
+        if (t === overlay) { applyFromModal(); closeModal(); }
+      });
+      // Закрытие по Esc (keyCode для старых браузеров)
+      on(document, 'keydown', function (e) {
+        var k = e.key;
+        var code = e.keyCode || e.which;
+        var isEsc = (k === 'Escape' || k === 'Esc' || code === 27);
+        if (isEsc && hasClass(overlay, 'open')) { applyFromModal(); closeModal(); }
+      });
+
+      applyDecor();
     })();
   </script>
 </body>
-</html>
+</html> 
