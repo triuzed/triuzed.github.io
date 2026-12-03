@@ -64,6 +64,52 @@
     resize: none;
     overflow-x: auto;
   }
+
+  /* ===== Зимнее оформление (ASCII снег + ASCII гирлянда) ===== */
+  .snowflake {
+    position: fixed;
+    top: -20px;
+    color: #ffffff;
+    font-family: "Courier New", Courier, monospace;
+    font-weight: bold;
+    pointer-events: none;
+    z-index: 100;
+    user-select: none;
+    animation-name: snow-fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  @keyframes snow-fall {
+    0%   { transform: translate(0, -20px) rotate(0deg); }
+    25%  { transform: translate(-25px, 25vh) rotate(90deg); }
+    50%  { transform: translate(25px, 50vh) rotate(180deg); }
+    75%  { transform: translate(-25px, 75vh) rotate(270deg); }
+    100% { transform: translate(0, 105vh) rotate(360deg); }
+  }
+  .garland {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-family: "Courier New", Courier, monospace;
+    font-weight: bold;
+    font-size: 18px;
+    line-height: 1;
+    padding: 4px 0 2px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    box-sizing: border-box;
+    pointer-events: none;
+    z-index: 101;
+  }
+  .garland .wire { color: #555555; }
+  .garland .ascii-bulb { animation: blink 1.2s infinite; text-shadow: 0 0 6px currentColor; }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.2; text-shadow: none; }
+  }
+
 </style>
 </head>
 <body>
@@ -81,5 +127,54 @@
     <p class="code-label">Код для вставки:</p>
     <textarea class="code-box" rows="3" readonly onclick="this.select()">&lt;a href="http://triuzed.net"&gt;&lt;img src="./images/triuzedOG.gif" width="88" height="31" border="0" alt="TriuzedNetwork"&gt;&lt;/a&gt;</textarea>
   </div>
+
+  <script>
+    // Зимнее оформление: снег + гирлянда.
+    // Зима = декабрь (11), январь (0), февраль (1).
+    // Для проверки вне сезона открой страницу с ?winter=1
+    (function () {
+      var now = new Date();
+      var month = now.getMonth();
+      var isWinter = (month === 11 || month === 0 || month === 1);
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('winter') === '0') isWinter = false;
+      if (params.get('winter') === '1') isWinter = true;
+      if (!isWinter) return;
+
+      // ASCII-снежинки
+      var flakes = ['*', '*', '.', 'o', '+'];
+      var count = window.innerWidth < 600 ? 25 : 45;
+      for (var i = 0; i < count; i++) {
+        var f = document.createElement('div');
+        f.className = 'snowflake';
+        f.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+        f.style.left = (Math.random() * 100) + 'vw';
+        f.style.fontSize = (10 + Math.random() * 14) + 'px';
+        f.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+        f.style.animationDuration = (6 + Math.random() * 10) + 's';
+        f.style.animationDelay = (-Math.random() * 16) + 's';
+        document.body.appendChild(f);
+      }
+
+      // ASCII-гирлянда: -o-oOo-o- в моноширинном шрифте
+      var colors = ['#ff0000', '#ffcc00', '#00cc00', '#0099ff', '#ff33cc'];
+      var bulbChars = ['o', 'O', '*', '@'];
+      var g = document.createElement('div');
+      g.className = 'garland';
+      var step = Math.max(Math.floor(window.innerWidth / 24), 20);
+      var html = '';
+      for (var j = 0; j < step; j++) {
+        if (j % 2 === 0) {
+          html += '<span class="wire">-</span>';
+        } else {
+          var c = colors[(j >> 1) % colors.length];
+          var ch = bulbChars[Math.floor(Math.random() * bulbChars.length)];
+          html += '<span class="ascii-bulb" style="color:' + c + ';animation-delay:' + ((j >> 1) % 3 * 0.4) + 's">' + ch + '</span>';
+        }
+      }
+      g.innerHTML = html;
+      document.body.appendChild(g);
+    })();
+  </script>
 </body>
-      </html>
+</html>
