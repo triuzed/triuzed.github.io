@@ -2,149 +2,391 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TriuzedNetwork</title>
 <style>
-body{background:#000080 url('./images/bgold.png') repeat;margin:0;padding:0;min-height:100%;min-height:100vh}
-.page{max-width:700px;width:92%;margin:0 auto;padding:40px 0;padding:clamp(20px,6vw,60px) 0;text-align:center}
-h1{font-family:"Comic Sans MS","Comic Sans",cursive;color:#FFD400;font-size:44px;font-size:clamp(2rem,8vw,4rem);text-shadow:3px 3px 0 #f00,6px 6px 0 #000;margin:0 0 .5em;word-wrap:break-word}
-.caption{font-family:"Comic Sans MS","Comic Sans",cursive;color:#fff;font-size:15px;font-size:clamp(.9rem,3vw,1.1rem);margin-bottom:12px}
-.badge{display:inline-block;border:0}
-.badge img{width:88px;height:31px;max-width:100%;height:auto;image-rendering:-moz-crisp-edges;image-rendering:pixelated}
-.code-label{font-family:"Comic Sans MS","Comic Sans",cursive;color:#0f0;font-size:14px;font-size:clamp(.85rem,3vw,1rem);margin:28px 0 6px}
-.code-box{width:100%;max-width:560px;box-sizing:border-box;background:#000;color:#0f0;border:3px ridge #c0c0c0;font-family:"Courier New",Courier,monospace;font-size:12px;padding:8px;resize:none;overflow-x:auto}
-.snowflake{position:fixed;top:-20px;color:#fff;font-family:"Courier New",Courier,monospace;font-weight:bold;pointer-events:none;z-index:100;user-select:none;animation:snow-fall 10s linear infinite}
-@keyframes snow-fall{0%{transform:translate(0,-20px) rotate(0deg)}25%{transform:translate(-25px,25vh) rotate(90deg)}50%{transform:translate(25px,50vh) rotate(180deg)}75%{transform:translate(-25px,75vh) rotate(270deg)}100%{transform:translate(0,105vh) rotate(360deg)}}
-.garland{position:fixed;top:0;left:0;width:100%;text-align:center;font-family:"Courier New",Courier,monospace;font-weight:bold;font-size:18px;line-height:1;padding:4px 0 2px;white-space:nowrap;overflow:hidden;box-sizing:border-box;pointer-events:none;z-index:101}
-.garland .wire{color:#555}
-.garland .ascii-bulb{animation:blink 1.2s infinite;text-shadow:0 0 6px currentColor}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.2;text-shadow:none}}
-.wbtn{position:fixed;right:14px;bottom:14px;z-index:150;font-family:"Comic Sans MS","Comic Sans",cursive;font-size:14px;color:#0f0;background:#000080;border:3px ridge #c0c0c0;padding:8px 14px;cursor:pointer;text-shadow:1px 1px 0 #000}
-.wbtn:hover{color:#ff0;border-color:#ff0}
-.woverlay{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;background:rgba(0,0,0,.6);z-index:200;display:none;text-align:center;overflow-y:auto;padding:16px;box-sizing:border-box}
-.woverlay.open{display:block}
-.wmodal{display:inline-block;text-align:left;background:#000080 url('./images/bgold.png') repeat;border:4px ridge #c0c0c0;box-shadow:6px 6px 0 rgba(0,0,0,.7);max-width:360px;width:100%;margin:60px auto;margin:10vh auto;padding:16px 18px;box-sizing:border-box;font-family:"Comic Sans MS","Comic Sans",cursive;color:#fff}
-.wmodal h2{margin:0 0 4px;color:#FFCD00;font-size:18px;text-shadow:2px 2px 0 #f00}
-.wmodal .hint{font-size:12px;color:#c0c0c0;margin:0 0 12px}
-.wmodal .row{display:block;overflow:hidden;zoom:1;margin:10px 0;font-size:14px;cursor:pointer}
-.wmodal .row span{float:left;max-width:55%;padding-top:5px}
-.wmodal .row select{float:right;font-family:"Comic Sans MS","Comic Sans",cursive;font-size:13px;background:#000;color:#0f0;border:2px ridge #c0c0c0;padding:4px 6px}
-.wmodal .div{border:0;border-top:2px groove #c0c0c0;margin:12px 0}
-.wmodal .btns{text-align:right;margin-top:14px}
-.wmodal .btns button{display:inline-block;margin:4px 0 0 8px;font-family:"Comic Sans MS","Comic Sans",cursive;font-size:13px;color:#fff;background:#000080;border:3px ridge #c0c0c0;padding:6px 12px;cursor:pointer}
-.wmodal .btns button:hover{color:#ff0;border-color:#ff0}
-.wmodal .btns .primary{color:#0f0}
-.wmodal .big{font-size:14px;margin:6px 0}
+  body {
+    background-color: #000080;
+    background-image: url('./images/bgold.png');
+    background-repeat: repeat;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+  }
+  .page {
+    max-width: 700px;
+    width: 92%;
+    margin: 0 auto;
+    padding: clamp(20px, 6vw, 60px) 0;
+    text-align: center;
+  }
+  h1 {
+    font-family: "Comic Sans MS", "Comic Sans", cursive;
+    color: #ffff00;
+    font-size: clamp(2rem, 8vw, 4rem);
+    text-shadow: 3px 3px 0 #ff0000, 6px 6px 0 #000000;
+    margin: 0 0 0.5em 0;
+    word-wrap: break-word;
+  }
+  .caption {
+    font-family: "Comic Sans MS", "Comic Sans", cursive;
+    color: #ffffff;
+    font-size: clamp(0.9rem, 3vw, 1.1rem);
+    margin-bottom: 12px;
+  }
+  .badge {
+    display: inline-block;
+    border: 0;
+  }
+  .badge img {
+    width: 88px;
+    height: 31px;
+    max-width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+  }
+  .code-label {
+    font-family: "Comic Sans MS", "Comic Sans", cursive;
+    color: #00ff00;
+    font-size: clamp(0.85rem, 3vw, 1rem);
+    margin: 28px 0 6px 0;
+  }
+  .code-box {
+    width: 100%;
+    max-width: 560px;
+    box-sizing: border-box;
+    background: #000000;
+    color: #00ff00;
+    border: 3px ridge #c0c0c0;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12px;
+    padding: 8px;
+    resize: none;
+    overflow-x: auto;
+  }
+
+  /* ===== Зимнее оформление (ASCII снег + ASCII гирлянда) ===== */
+  .snowflake {
+    position: fixed;
+    top: -20px;
+    color: #ffffff;
+    font-family: "Courier New", Courier, monospace;
+    font-weight: bold;
+    pointer-events: none;
+    z-index: 100;
+    user-select: none;
+    animation-name: snow-fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  @keyframes snow-fall {
+    0%   { transform: translate(0, -20px) rotate(0deg); }
+    25%  { transform: translate(-25px, 25vh) rotate(90deg); }
+    50%  { transform: translate(25px, 50vh) rotate(180deg); }
+    75%  { transform: translate(-25px, 75vh) rotate(270deg); }
+    100% { transform: translate(0, 105vh) rotate(360deg); }
+  }
+  .garland {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-family: "Courier New", Courier, monospace;
+    font-weight: bold;
+    font-size: 18px;
+    line-height: 1;
+    padding: 4px 0 2px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    box-sizing: border-box;
+    pointer-events: none;
+    z-index: 101;
+  }
+  .garland .wire { color: #555555; }
+  .garland .ascii-bulb { animation: blink 1.2s infinite; text-shadow: 0 0 6px currentColor; }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.2; text-shadow: none; }
+  }
+
+  /* ===== Отсчёт до Нового года ===== */
+  .ny-box {
+    margin-top: 36px;
+  }
+  .ny-select {
+    display: block;
+    margin: 8px auto 16px auto;
+    max-width: 300px;
+    width: 90%;
+    background: #000000;
+    color: #ffff00;
+    border: 3px ridge #c0c0c0;
+    font-family: "Comic Sans MS", "Comic Sans", cursive;
+    font-size: 14px;
+    padding: 6px;
+  }
+  .ny-timer {
+    display: inline-flex;
+    gap: 8px;
+    font-family: "Courier New", Courier, monospace;
+    padding: 10px 14px;
+    border-radius: 4px;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .ny-cell {
+    min-width: 62px;
+    text-align: center;
+  }
+  .ny-num {
+    font-size: clamp(1.3rem, 5vw, 2.1rem);
+    font-weight: bold;
+    line-height: 1.1;
+  }
+  .ny-cap {
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 3px;
+  }
+
+  /* ===== Счётчик посещений ===== */
+  .hit-counter {
+    display: inline-flex;
+    gap: 2px;
+    margin-top: 6px;
+  }
+  .hit-digit {
+    background: #000000;
+    color: #00ff00;
+    border: 2px inset #808080;
+    font-family: "Courier New", Courier, monospace;
+    font-weight: bold;
+    font-size: 20px;
+    padding: 3px 6px;
+  }
+
 </style>
 </head>
 <body>
-<div class="page">
-  <h1>TriuzedNetwork</h1>
-  <p class="caption">Поставь нашу кнопочку к себе на сайт!</p>
-  <a class="badge" href="#"><img src="./images/triuzedOG.gif" alt="TriuzedNetwork" width="88" height="31"></a>
-  <p style="margin:10px 0 0 0"><img class="badge" src="./images/better.gif" alt="Better" width="88" height="31"></p>
-  <p class="code-label">Код для вставки:</p>
-  <textarea class="code-box" rows="3" readonly onclick="this.select()">&lt;a href="http://triuzed.net"&gt;&lt;img src="./images/triuzedOG.gif" width="88" height="31" border="0" alt="TriuzedNetwork"&gt;&lt;/a&gt;</textarea>
-</div>
+  <div class="page">
+    <h1>TriuzedNetwork</h1>
 
-<button type="button" class="wbtn" id="wBtn" style="display:none">* Настройки зимы</button>
+    <p class="caption">Поставь нашу кнопочку к себе на сайт!</p>
 
-<!-- Окно настроек -->
-<div class="woverlay" id="wOv">
-  <div class="wmodal" role="dialog">
-    <h2>Настройки зимы</h2>
-    <p class="hint">Снег и гирлянда зимой включаются сами, но ты можешь настроить их как хочешь.</p>
-    <label class="row"><span>Снег</span>
-      <select id="wSn"><option value="on">Падает</option><option value="off">Выключен</option></select></label>
-    <label class="row"><span>Плотность снега</span>
-      <select id="wDe"><option value="few">Мало</option><option value="normal">Средне</option><option value="many">Много</option></select></label>
-    <label class="row"><span>Скорость снега</span>
-      <select id="wSp"><option value="slow">Медленно</option><option value="normal">Средне</option><option value="fast">Быстро</option></select></label>
-    <hr class="div">
-    <label class="row"><span>Гирлянда</span>
-      <select id="wGa"><option value="on">Горит</option><option value="off">Выключена</option></select></label>
-    <div class="btns">
-      <button type="button" id="wRe">Сбросить</button>
-      <button type="button" class="primary" id="wOk">Готово</button>
+    <a class="badge" href="#"><img src="./images/triuzedOG.gif" alt="TriuzedNetwork" width="88" height="31"></a>
+
+    <p style="margin: 10px 0 0 0;">
+      <img class="badge" src="./images/better.gif" alt="Better" width="88" height="31">
+    </p>
+
+    <p class="code-label">Код для вставки:</p>
+    <textarea class="code-box" rows="3" readonly onclick="this.select()">&lt;a href="http://triuzed.net"&gt;&lt;img src="./images/triuzedOG.gif" width="88" height="31" border="0" alt="TriuzedNetwork"&gt;&lt;/a&gt;</textarea>
+
+    <div class="ny-box">
+      <p class="code-label" style="margin-top:0;">Отсчёт до Нового года:</p>
+      <select class="ny-select" id="nyStyleSelect"></select>
+      <div class="ny-timer" id="nyTimer">
+        <div class="ny-cell"><div class="ny-num" id="nyD">--</div><div class="ny-cap">ДНЕЙ</div></div>
+        <div class="ny-cell"><div class="ny-num" id="nyH">--</div><div class="ny-cap">ЧАСОВ</div></div>
+        <div class="ny-cell"><div class="ny-num" id="nyM">--</div><div class="ny-cap">МИНУТ</div></div>
+        <div class="ny-cell"><div class="ny-num" id="nyS">--</div><div class="ny-cap">СЕКУНД</div></div>
+      </div>
+      <p class="code-label">Код отсчёта для вставки (со выбранным стилем):</p>
+      <textarea class="code-box" id="nyEmbed" rows="8" readonly onclick="this.select()"></textarea>
+    </div>
+
+    <div class="ny-box">
+      <p class="code-label" style="margin-top:0;">Счётчик посещений:</p>
+      <div class="hit-counter" id="hitCounter"></div>
     </div>
   </div>
-</div>
 
-<!-- Окошко для старых браузеров -->
-<div class="woverlay" id="wNO">
-  <div class="wmodal" role="dialog">
-    <h2>Ой, снег не пошёл</h2>
-    <p class="big">Твой браузер слишком старый для снега — он не умеет нужные анимации.</p>
-    <p class="hint">Гирлянда всё равно горит! Обнови браузер, и зима станет снежной.</p>
-    <div class="btns">
-      <button type="button" class="primary" id="wNOk">Понятно</button>
-    </div>
-  </div>
-</div>
+  <script>
+    // Зимнее оформление: снег + гирлянда.
+    // Зима = декабрь (11), январь (0), февраль (1).
+    // Для проверки вне сезона открой страницу с ?winter=1
+    (function () {
+      var now = new Date();
+      var month = now.getMonth();
+      var isWinter = (month === 11 || month === 0 || month === 1);
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('winter') === '0') isWinter = false;
+      if (params.get('winter') === '1') isWinter = true;
+      if (!isWinter) return;
 
-<script>
-// ASCII-снег + ASCII-гирлянда, только зимой: дек(11), янв(0), фев(1).
-// Проверка вне сезона: ?winter=1 (включить) или ?winter=0 (выключить).
-// Современный браузер: снег по CSS-анимации. Старый: окошко + гирлянда без анимации.
-(function(){
-var K='triuzedWinterSettings',NK='triuzedOldNotice';
-var D={snow:'on',density:'normal',speed:'normal',garland:'on'};
-function def(){var o={},k;for(k in D)o[k]=D[k];return o}
-var S=def(),k,p;
-try{p=JSON.parse(window.localStorage.getItem(K))}catch(e){p=null}
-if(p)for(k in D)if(p[k]!=null)S[k]=p[k];
-function save(){try{window.localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-function $(id){return document.getElementById(id)}
-function q(n){var m=window.location.search.match(new RegExp('[?&]'+n+'=([^&#]*)'));return m?m[1]:null}
-function hC(el,c){return(' '+el.className+' ').indexOf(' '+c+' ')>-1}
-function aC(el,c){if(!hC(el,c))el.className+=(el.className?' ':'')+c}
-function rC(el,c){el.className=(' '+el.className+' ').replace(' '+c+' ',' ').replace(/^\s+|\s+$/g,'')}
-function on(el,t,f){if(el.addEventListener)el.addEventListener(t,f,false);else if(el.attachEvent)el.attachEvent('on'+t,function(){var e=window.event||{};if(!e.target&&e.srcElement)e.target=e.srcElement;f(e)})}
-function wW(){return window.innerWidth||document.documentElement.clientWidth||1000}
-var mn=new Date().getMonth(),win=(mn==11||mn<2);
-if(q('winter')==='0')win=false;if(q('winter')==='1')win=true;
-var N={few:[10,20],normal:[25,45],many:[50,90]},V={slow:1.7,normal:1,fast:.55};
-// умеет ли браузер CSS-анимации
-var anim=(function(){var d=document.createElement('div'),pr=['animationName','webkitAnimationName','MozAnimationName','OAnimationName','msAnimationName'],i;for(i=0;i<pr.length;i++)if(d.style[pr[i]]!==undefined)return true;return false})();
-var fe=[];
-function kill(){fe=[];var a=document.getElementsByTagName('*'),r=/\b(snowflake|garland)\b/,i;for(i=a.length-1;i>=0;i--)if(r.test(a[i].className))a[i].parentNode.removeChild(a[i])}
-function snow(){var c=['*','*','.','o','+'],pd=N[S.density]||N.normal,n=wW()<600?pd[0]:pd[1],v=V[S.speed]||1,i,f,t;
-for(i=0;i<n;i++){f=document.createElement('div');f.className='snowflake';t=c[Math.random()*5|0];
-if('textContent'in f)f.textContent=t;else f.appendChild(document.createTextNode(t));
-f.style.left=(Math.random()*100)+'vw';f.style.fontSize=(10+Math.random()*14)+'px';f.style.opacity=(.5+Math.random()*.5).toFixed(2);
-f.style.animationDuration=((6+Math.random()*10)*v)+'s';f.style.animationDelay=(-Math.random()*16*v)+'s';
-document.body.appendChild(f);fe.push(f)}
-// проверим через 1.2с, что анимация реально работает (бывает "поддержка на бумаге")
-if(fe.length)setTimeout(check,1200)}
-function check(){if(!anim||!fe.length)return;var t=null;try{var s=document.defaultView.getComputedStyle(fe[0]);t=s.transform||s.webkitTransform||s.MozTransform||s.msTransform||s.OTransform}catch(e){}
-if(!t||t=='none'){anim=false;for(var i=0;i<fe.length;i++)if(fe[i].parentNode)fe[i].parentNode.removeChild(fe[i]);fe=[];oldNotice()}}
-function garl(){var C=['#f00','#fc0','#0c0','#09f','#f3c'],b=['o','O','*','@'],g=document.createElement('div'),st=Math.max(wW()/24|0,20),h='',j;
-g.className='garland';
-for(j=0;j<st;j++)h+=j%2?'<span class="ascii-bulb" style="color:'+C[(j>>1)%5]+';animation-delay:'+((j>>1)%3*.4)+'s">'+b[Math.random()*4|0]+'</span>':'<span class="wire">-</span>';
-g.innerHTML=h;document.body.appendChild(g)}
-function oldNotice(){var shown=false;try{shown=window.localStorage.getItem(NK)=='1'}catch(e){}
-if(shown)return;try{window.localStorage.setItem(NK,'1')}catch(e){}
-aC($('wNO'),'open')}
-function apply(){kill();if(!win){$('wBtn').style.display='none';return}
-$('wBtn').style.display='';
-if(anim){if(S.snow=='on')snow()}else oldNotice();
-if(S.garland=='on')garl()}
-var ov=$('wOv'),sel={snow:$('wSn'),density:$('wDe'),speed:$('wSp'),garland:$('wGa')};
-function sync(){for(var k2 in sel)sel[k2].value=S[k2]}
-function grab(){for(var k3 in sel)S[k3]=sel[k3].value;save()}
-function hide(el){rC(el,'open')}
-on($('wBtn'),'click',function(){sync();aC(ov,'open')});
-on($('wOk'),'click',function(){hide(ov);grab();apply()});
-on($('wRe'),'click',function(){S=def();try{window.localStorage.removeItem(K)}catch(e){}sync();apply()});
-on(ov,'click',function(e){if((e.target||e.srcElement)===ov){hide(ov);grab();apply()}});
-on($('wNOk'),'click',function(){hide($('wNO'))});
-on($('wNO'),'click',function(e){if((e.target||e.srcElement)===$('wNO'))hide($('wNO'))});
-on(document,'keydown',function(e){var c=(e.keyCode||e.which)==27;if(!c)return;
-if(hC(ov,'open')){hide(ov);grab();apply()}
-if(hC($('wNO'),'open'))hide($('wNO'))});
-apply();
-})();
-</script>
+      // ASCII-снежинки
+      var flakes = ['*', '*', '.', 'o', '+'];
+      var count = window.innerWidth < 600 ? 25 : 45;
+      for (var i = 0; i < count; i++) {
+        var f = document.createElement('div');
+        f.className = 'snowflake';
+        f.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+        f.style.left = (Math.random() * 100) + 'vw';
+        f.style.fontSize = (10 + Math.random() * 14) + 'px';
+        f.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+        f.style.animationDuration = (6 + Math.random() * 10) + 's';
+        f.style.animationDelay = (-Math.random() * 16) + 's';
+        document.body.appendChild(f);
+      }
+
+      // ASCII-гирлянда: -o-oOo-o- в моноширинном шрифте
+      var colors = ['#ff0000', '#ffcc00', '#00cc00', '#0099ff', '#ff33cc'];
+      var bulbChars = ['o', 'O', '*', '@'];
+      var g = document.createElement('div');
+      g.className = 'garland';
+      var step = Math.max(Math.floor(window.innerWidth / 24), 20);
+      var html = '';
+      for (var j = 0; j < step; j++) {
+        if (j % 2 === 0) {
+          html += '<span class="wire">-</span>';
+        } else {
+          var c = colors[(j >> 1) % colors.length];
+          var ch = bulbChars[Math.floor(Math.random() * bulbChars.length)];
+          html += '<span class="ascii-bulb" style="color:' + c + ';animation-delay:' + ((j >> 1) % 3 * 0.4) + 's">' + ch + '</span>';
+        }
+      }
+      g.innerHTML = html;
+      document.body.appendChild(g);
+    })();
+  </script>
+
+  <script>
+    // ===== Отсчёт до Нового года: 24 стиля + генератор кода для вставки =====
+    (function () {
+      // Стили: css применяется и на сайте, и включается в код для вставки
+      var STYLES = [
+        { id: 'classic',   name: '90-е (жёлто-красный)',
+          css: '.classic{background:#000;border:3px ridge #c0c0c0}.classic .ny-num{color:#ff0;text-shadow:2px 2px 0 #f00}.classic .ny-cap{color:#fff}' },
+        { id: 'terminal',  name: 'Терминал (зелёный)',
+          css: '.terminal{background:#000;border:2px solid #0f0}.terminal .ny-num{color:#0f0;text-shadow:0 0 8px #0f0}.terminal .ny-cap{color:#0a0}' },
+        { id: 'amber',     name: 'Янтарный терминал',
+          css: '.amber{background:#100800;border:2px solid #ffa500}.amber .ny-num{color:#ffb000;text-shadow:0 0 8px #a50}.amber .ny-cap{color:#c80}' },
+        { id: 'matrix',    name: 'Матрица',
+          css: '.matrix{background:#000;border:2px solid #050}.matrix .ny-num{color:#0f0;text-shadow:0 0 12px #0f0,0 0 24px #0f0}.matrix .ny-cap{color:#090}' },
+        { id: 'neon-pink', name: 'Неон (розовый)',
+          css: '.neon-pink{background:#12001a;border:2px solid #f3c}.neon-pink .ny-num{color:#ff5ce1;text-shadow:0 0 10px #f3c,0 0 20px #f3c}.neon-pink .ny-cap{color:#c9a6d9}' },
+        { id: 'neon-blue', name: 'Неон (синий)',
+          css: '.neon-blue{background:#001220;border:2px solid #0cf}.neon-blue .ny-num{color:#5cf;text-shadow:0 0 10px #0cf,0 0 20px #0cf}.neon-blue .ny-cap{color:#8cf}' },
+        { id: 'gold',      name: 'Золото',
+          css: '.gold{background:#1a1200;border:3px double #ffd700}.gold .ny-num{color:#ffd700;text-shadow:0 0 6px #da0,1px 1px 0 #750}.gold .ny-cap{color:#cb0}' },
+        { id: 'ice',       name: 'Лёд',
+          css: '.ice{background:#0a1a2a;border:2px solid #aef}.ice .ny-num{color:#cfefff;text-shadow:0 0 10px #9df}.ice .ny-cap{color:#9cf}' },
+        { id: 'fire',      name: 'Огонь',
+          css: '.fire{background:#180400;border:2px solid #f40}.fire .ny-num{color:#ff6a00;text-shadow:0 0 6px #f80,0 -3px 8px #f40,0 3px 10px #f00}.fire .ny-cap{color:#f96}' },
+        { id: 'blood',     name: 'Кровавый',
+          css: '.blood{background:#0d0000;border:2px solid #800}.blood .ny-num{color:#e00;text-shadow:0 0 10px #400}.blood .ny-cap{color:#933}' },
+        { id: 'vapor',     name: 'Vaporwave',
+          css: '.vapor{background:#1a1030;border:2px solid #f6c}.vapor .ny-num{color:#ff71ce;text-shadow:2px 2px 0 #01cdfe}.vapor .ny-cap{color:#05ffa1}' },
+        { id: 'cyber',     name: 'Киберпанк',
+          css: '.cyber{background:#050a10;border:2px solid #f0f}.cyber .ny-num{color:#ff0;text-shadow:2px 2px 0 #f0f}.cyber .ny-cap{color:#0fc}' },
+        { id: 'rainbow',   name: 'Радуга (анимация)',
+          css: '@keyframes nyHue{to{filter:hue-rotate(360deg)}}.rainbow{background:#000;border:3px ridge #c0c0c0;animation:nyHue 4s linear infinite}.rainbow .ny-num{color:#f0f}.rainbow .ny-cap{color:#fff}' },
+        { id: 'glitch',    name: 'Глитч (анимация)',
+          css: '@keyframes nyGlitch{0%,88%,100%{transform:none;opacity:1}90%{transform:translate(-3px,1px);opacity:.6}92%{transform:translate(3px,-1px)}94%{transform:none}96%{transform:translate(-2px,2px);opacity:.7}}.glitch{background:#000;border:2px dashed #f0f}.glitch .ny-num{color:#fff;animation:nyGlitch 2s infinite steps(1)}.glitch .ny-cap{color:#f0f}' },
+        { id: 'blinker',   name: 'Мигалка (анимация)',
+          css: '@keyframes nyBlink{0%,100%{opacity:1}50%{opacity:.15}}.blinker{background:#000;border:3px ridge #c0c0c0}.blinker .ny-num{color:#ff0;animation:nyBlink 1s infinite}.blinker .ny-cap{color:#fff}' },
+        { id: 'lcd',       name: 'ЖК-дисплей',
+          css: '.lcd{background:#9aa07a;border:3px inset #556;letter-spacing:3px}.lcd .ny-num{color:#1a1c10}.lcd .ny-cap{color:#3a3d26}' },
+        { id: 'pixel',     name: 'Пиксель',
+          css: '.pixel{background:#000;border:3px solid #fff;image-rendering:pixelated}.pixel .ny-num{color:#fff;text-shadow:3px 3px 0 #888;font-size:1.6rem;letter-spacing:2px}.pixel .ny-cap{color:#888}' },
+        { id: 'win95',     name: 'Windows 95',
+          css: '.win95{background:#c0c0c0;border:3px outset #fff;border-radius:0;padding:4px 10px}.win95 .ny-num{color:#000080}.win95 .ny-cap{color:#000;background:#c0c0c0}' },
+        { id: 'nixie',     name: 'Газоразрядные лампы',
+          css: '.nixie{background:#0a0600;border:4px groove #652}.nixie .ny-num{color:#ff9d45;text-shadow:0 0 12px #f80,0 0 24px #a50}.nixie .ny-cap{color:#972}' },
+        { id: 'xmas',      name: 'Рождество',
+          css: '.xmas{background:#06140a;border:3px double #f00}.xmas .ny-num{color:#e33;text-shadow:0 0 8px #f00}.xmas .ny-cap{color:#2c2}' },
+        { id: 'space',     name: 'Космос',
+          css: '.space{background:radial-gradient(ellipse at center,#1b1040 0%,#000 100%);border:2px solid #66f}.space .ny-num{color:#fff;text-shadow:0 0 8px #99f}.space .ny-cap{color:#bbf}' },
+        { id: 'paper',     name: 'Бумага',
+          css: '.paper{background:#f5efe0;border:2px solid #987;color:#333}.paper .ny-num{color:#8b0000;font-family:Georgia,serif}.paper .ny-cap{color:#654}' },
+        { id: 'outline',   name: 'Контур (без фона)',
+          css: '.outline{background:transparent;border:none}.outline .ny-num{color:transparent;-webkit-text-stroke:2px #0ff;text-shadow:0 0 10px #0aa}.outline .ny-cap{color:#0cc}' },
+        { id: 'mono',      name: 'Простой белый',
+          css: '.mono{background:transparent;border:2px solid #888}.mono .ny-num{color:#fff}.mono .ny-cap{color:#ccc}' }
+      ];
+
+      // Подключаем CSS стилей к странице (применяется и на сайте)
+      var styleEl = document.createElement('style');
+      styleEl.textContent = STYLES.map(function (s) { return s.css; }).join('\n');
+      document.head.appendChild(styleEl);
+
+      // Выпадающий список стилей
+      var select = document.getElementById('nyStyleSelect');
+      STYLES.forEach(function (s, i) {
+        var opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = (i + 1) + '. ' + s.name;
+        select.appendChild(opt);
+      });
+
+      // Живой отсчёт на сайте
+      function pad(n) { return n < 10 ? '0' + n : '' + n; }
+      function tick() {
+        var now = new Date();
+        var target = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+        var sec = Math.max(0, Math.floor((target - now) / 1000));
+        document.getElementById('nyD').textContent = Math.floor(sec / 86400);
+        document.getElementById('nyH').textContent = pad(Math.floor(sec % 86400 / 3600));
+        document.getElementById('nyM').textContent = pad(Math.floor(sec % 3600 / 60));
+        document.getElementById('nyS').textContent = pad(sec % 60);
+      }
+      setInterval(tick, 1000);
+      tick();
+
+      // Генератор кода для вставки (автономный сниппет со выбранным стилем)
+      function buildEmbed(st) {
+        return '<!-- Отсчёт до Нового года: TriuzedNetwork -->\n'
+          + '<style>' + st.css + '\n'
+          + '.ny-timer{display:inline-flex;gap:8px;font-family:"Courier New",monospace;padding:10px 14px;border-radius:4px}'
+          + '.ny-cell{min-width:62px;text-align:center}'
+          + '.ny-num{font-size:2rem;font-weight:bold;line-height:1.1}'
+          + '.ny-cap{font-size:10px;letter-spacing:2px;margin-top:3px}'
+          + '</style>\n'
+          + '<div class="ny-timer ' + st.id + '" id="nyTimer">\n'
+          + '  <div class="ny-cell"><div class="ny-num" data-u="d">--</div><div class="ny-cap">ДНЕЙ</div></div>\n'
+          + '  <div class="ny-cell"><div class="ny-num" data-u="h">--</div><div class="ny-cap">ЧАСОВ</div></div>\n'
+          + '  <div class="ny-cell"><div class="ny-num" data-u="m">--</div><div class="ny-cap">МИНУТ</div></div>\n'
+          + '  <div class="ny-cell"><div class="ny-num" data-u="s">--</div><div class="ny-cap">СЕКУНД</div></div>\n'
+          + '</div>\n'
+          + '<script>(function(){function p(n){return n<10?"0"+n:""+n}'
+          + 'function u(){var n=new Date(),t=new Date(n.getFullYear()+1,0,1),'
+          + 's=Math.max(0,Math.floor((t-n)/1000)),q=document.getElementById("nyTimer");if(!q)return;'
+          + 'q.querySelector("[data-u=d]").textContent=Math.floor(s/86400);'
+          + 'q.querySelector("[data-u=h]").textContent=p(Math.floor(s%86400/3600));'
+          + 'q.querySelector("[data-u=m]").textContent=p(Math.floor(s%3600/60));'
+          + 'q.querySelector("[data-u=s]").textContent=p(s%60)}'
+          + 'u();setInterval(u,1000)})();<\/script>';
+      }
+
+      var timer = document.getElementById('nyTimer');
+      var embed = document.getElementById('nyEmbed');
+      function applyStyle() {
+        var st = STYLES[+select.value];
+        STYLES.forEach(function (s) { timer.classList.remove(s.id); });
+        timer.classList.add(st.id);
+        embed.value = buildEmbed(st);
+      }
+      select.addEventListener('change', applyStyle);
+      applyStyle();
+    })();
+  </script>
+
+  <script>
+    // ===== Счётчик посещений (localStorage, без сервера) =====
+    (function () {
+      var KEY = 'triuzed_visits';
+      var visits = parseInt(localStorage.getItem(KEY) || '0', 10) + 1;
+      try { localStorage.setItem(KEY, String(visits)); } catch (e) {}
+      var str = ('000000' + visits).slice(-6);
+      var box = document.getElementById('hitCounter');
+      for (var i = 0; i < str.length; i++) {
+        var d = document.createElement('span');
+        d.className = 'hit-digit';
+        d.textContent = str[i];
+        box.appendChild(d);
+      }
+    })();
+  </script>
 </body>
 </html>
