@@ -166,6 +166,26 @@
     padding: 3px 6px;
   }
 
+  /* ===== Ссылка ArcanoidT ===== */
+  .game-link {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: "Comic Sans MS", "Comic Sans", cursive;
+    font-size: clamp(1.1rem, 4vw, 1.6rem);
+    font-weight: bold;
+    color: #00ff00;
+    background: #000000;
+    border: 4px ridge #c0c0c0;
+    padding: 8px 24px;
+    text-decoration: none;
+    text-shadow: 0 0 8px #0f0;
+  }
+  .game-link:hover {
+    color: #ffff00;
+    text-shadow: 0 0 8px #ff0;
+    border-color: #ffff00;
+  }
+
 </style>
 </head>
 <body>
@@ -182,6 +202,11 @@
 
     <p class="code-label">Код для вставки:</p>
     <textarea class="code-box" rows="3" readonly onclick="this.select()">&lt;a href="http://triuzed.net"&gt;&lt;img src="./images/triuzedOG.gif" width="88" height="31" border="0" alt="TriuzedNetwork"&gt;&lt;/a&gt;</textarea>
+
+    <div class="ny-box">
+      <p class="caption" style="margin-bottom:8px;">Играй в наш арканоид:</p>
+      <a class="game-link" href="https://triuzed.duckdns.org/arcanoidt">ArcanoidT</a>
+    </div>
 
     <div class="ny-box">
       <p class="code-label" style="margin-top:0;">Отсчёт до Нового года:</p>
