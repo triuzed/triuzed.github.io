@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ArcanoidT</title>
+<style type="text/css">
+html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#161622; }
+body { color:#e6e6f0; font-family:Tahoma, Verdana, Arial, sans-serif; font-size:12px; }
+#panel { background:#20202e; border-bottom:2px solid #3a3a50; padding:4px 8px; line-height:22px; }
+#panel .stat { font-weight:bold; margin-right:10px; white-space:nowrap; }
+#panel .grp { margin-right:8px; white-space:nowrap; }
+#panel select, #panel button { font-family:Tahoma, Verdana, Arial, sans-serif; font-size:11px; }
+#panel button { cursor:pointer; }
+#hint { color:#9a9ab0; white-space:normal; }
+#field { position:relative; width:100%; overflow:hidden; background:#101018; }
+/* Обязательный хак для IE6: пустые div не должны растягиваться по высоте */
+.obj { position:absolute; font-size:1px; line-height:1px; overflow:hidden; }
+.brick { border-radius:2px; }
+.wall { background:#7d858d; border-radius:2px; }
+.bonus { color:#ffffff; font-weight:bold; }
+.ball { border-radius:50%; background:#ffffff; z-index:3; }
+.plat { z-index:2; }
+.drop { position:absolute; z-index:6; color:#ffffff; font-size:11px; font-weight:bold;
+        background:#8e44ad; border:1px solid #ffffff; padding:1px 4px; text-align:center; }
+#msg { position:absolute; z-index:10; display:none; background:#101018; border:2px solid #ffffff;
+       padding:14px 22px; text-align:center; }
+#msg .big { font-size:22px; font-weight:bold; margin-bottom:6px; }
+#msg .small { font-size:13px; }
+</style>
+</head>
+<body>
+
+<div id="panel">
+  <span class="stat">Очки: <span id="hudScore">0</span></span>
+  <span class="stat">Уровень: <span id="hudLevel">1</span></span>
+  <span class="stat">Жизни: <span id="hudLives">3</span></span>
+  <span class="grp">Кирпичи:
+    <select id="selBrick">
+      <option value="#e74c3c" selected="selected">Красный</option>
+      <option value="#e67e22">Оранжевый</option>
+      <option value="#f1c40f">Жёлтый</option>
+      <option value="#2ecc71">Зелёный</option>
+      <option value="#3498db">Голубой</option>
+      <option value="#9b59b6">Фиолетовый</option>
+      <option value="#e08fb6">Розовый</option>
+    </select>
+  </span>
+  <span class="grp">Платформа:
+    <select id="selPlat">
+      <option value="#2d9cdb" selected="selected">Синяя</option>
+      <option value="#2ecc71">Зелёная</option>
+      <option value="#e67e22">Оранжевая</option>
+      <option value="#9b59b6">Фиолетовая</option>
+      <option value="#f1c40f">Жёлтая</option>
+      <option value="#e6e6f0">Белая</option>
+    </select>
+  </span>
+  <span class="grp">Шарик:
+    <select id="selBall">
+      <option value="#ffffff" selected="selected">Белый</option>
+      <option value="#ffd32a">Жёлтый</option>
+      <option value="#ff5252">Красный</option>
+      <option value="#7bed9f">Салатовый</option>
+      <option value="#70a1ff">Синий</option>
+      <option value="#111111">Чёрный</option>
+    </select>
+  </span>
+  <span class="grp">Фон:
+    <select id="selBg">
+      <option value="#101018" selected="selected">Тёмный</option>
+      <option value="#1b2a34">Сине-серый</option>
+      <option value="#2c003e">Тёмно-фиолетовый</option>
+      <option value="#143d2b">Тёмно-зелёный</option>
+      <option value="#3d1f1f">Бордовый</option>
+      <option value="#d9d9e6">Светлый</option>
+    </select>
+  </span>
+  <button id="btnNew" type="button">Новая игра</button>
+  <span id="hint">Мышь или стрелки — платформа; клик или пробел — запуск мяча</span>
+</div>
+
+<div id="field">
+  <div id="msg"><div class="big" id="msgBig"></div><div class="small" id="msgSmall"></div></div>
+</div>
+
+<script type="text/javascript">
+// ============================================================
+// ArcanoidT — браузерный арканоид (ES3 / JScript 5.5, IE6+)
+// Вся отрисовка — DOM-элементы (div, position:absolute), без canvas.
+// ============================================================
+
+var COLS = 12;            // число колонок кирпичей (чётное — для симметрии)
+var MAX_BALLS = 15;       // лимит мячей для стабильного FPS
+var TICK_MS = 28;         // шаг игрового цикла
+var topMargin = 8;        // отступ сетки кирпичей от верха поля
+
+var field, panel, hudScore, hudLevel, hudLives, msgEl, msgBig, msgSmall;
+var platEl = null;
+
+var FW = 0, FH = 0;       // размер игрового поля в пикселях
+var brickW = 0, brickH = 0;
+var rows = 0;             // рядов в текущем уровне (= grid.length)
+
+var grid = [];            // grid[r][c] = { t: 0|1|2|3, el }  (1-кирпич, 2-стена, 3-бонус)
+var balls = [];           // { x, y, dx, dy, r, el, ready, dead }
+var drops = [];           // падающие бонусы { x, y, type, el }
+
+var platX = -1, platW = 0, platH = 0, platY = 0, basePlatW = 0;
+var score = 0, lives = 3, level = 1;
+var state = 'ready';      // ready | play | levelup | over
+var speed = 5;            // скорость мяча, px за тик
+var keyLeft = false, keyRight = false;
+
+var colors = { brick: '#e74c3c', plat: '#2d9cdb', ball: '#ffffff', bg: '#101018' };
+var DROP_LABELS = { multi: '[x3]', wide: '[<->]', life: '[+1]' };
+var DROP_TYPES = ['multi', 'wide', 'life'];
+
+// ---------- утилиты ----------
+
+function setText(el, s) {
+  if (!el) return;
+  if (typeof el.textContent === 'string') el.textContent = s;
+  else el.innerText = s;
+}
+
+function getWinW() {
+  if (document.documentElement && document.documentElement.clientWidth) {
+    return document.documentElement.clientWidth;
+  }
+  if (window.innerWidth) return window.innerWidth;
+  return document.body ? document.body.clientWidth : 800;
+}
+
+function getWinH() {
+  if (document.documentElement && document.documentElement.clientHeight) {
+    return document.documentElement.clientHeight;
+  }
+  if (window.innerHeight) return window.innerHeight;
+  return document.body ? document.body.clientHeight : 600;
+}
+
+function getAbsLeft(el) {
+  var x = 0;
+  while (el) { x += el.offsetLeft; el = el.offsetParent; }
+  return x;
+}
+
+// ---------- создание / удаление объектов ----------
+
+function addBall(x, y, dx, dy) {
+  var len = Math.sqrt(dx * dx + dy * dy) || 1;
+  var el = document.createElement('div');
+  el.className = 'obj ball';
+  el.style.backgroundColor = colors.ball;
+  field.appendChild(el);
+  var b = { x: x, y: y, dx: dx / len, dy: dy / len, r: 0, el: el, ready: false, dead: false };
+  balls.push(b);
+  sizeBall(b);
+  return b;
+}
+
+function addReadyBall() {
+  var b = addBall(platX + platW / 2, platY - 10, 0, -1);
+  b.ready = true;
+  setBallPos(b);
+  return b;
+}
+
+function removeBall(i) {
+  var el = balls[i].el;
+  if (el && el.parentNode) el.parentNode.removeChild(el);
+  balls.splice(i, 1);
+}
+
+function sizeBall(b) {
+  b.r = Math.max(3, Math.min(9, brickW * 0.11));
+  var d = Math.round(b.r * 2);
+  b.el.style.width = d + 'px';
+  b.el.style.height = d + 'px';
+  b.el.style.backgroundColor = colors.ball;
+}
+
+function setBallPos(b) {
+  b.el.style.left = Math.round(b.x - b.r) + 'px';
+  b.el.style.top = Math.round(b.y - b.r) + 'px';
+}
+
+function spawnDrop(x, y) {
+  var type = DROP_TYPES[Math.floor(Math.random() * DROP_TYPES.length)];
+  var el = document.createElement('div');
+  el.className = 'drop';
+  el.appendChild(document.createTextNode(DROP_LABELS[type]));
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  field.appendChild(el);
+  drops.push({ x: x, y: y, type: type, el: el });
+}
+
+function removeDrop(i) {
+  var el = drops[i].el;
+  if (el && el.parentNode) el.parentNode.removeChild(el);
+  drops.splice(i, 1);
+}
+
+function clearDrops() {
+  var i;
+  for (i = 0; i < drops.length; i++) {
+    if (drops[i].el && drops[i].el.parentNode) drops[i].el.parentNode.removeChild(drops[i].el);
+  }
+  drops = [];
+}
+
+function clampPlatform() {
+  if (platW > FW) platW = FW * 0.55;
+  if (platX < 0) platX = 0;
+  if (platX + platW > FW) platX = FW - platW;
+}
+
+function positionPlatform() {
+  platEl.style.width = Math.round(platW) + 'px';
+  platEl.style.height = Math.round(platH) + 'px';
+  platEl.style.left = Math.round(platX) + 'px';
+  platEl.style.top = Math.round(platY) + 'px';
+}
+
+// ---------- генерация уровня (процедурная, симметричная) ----------
+
+function generateGrid() {
+  var half = COLS / 2;
+  var wallP = Math.min(0.16, 0.04 + level * 0.012); // серые стены появляются чаще с уровнями
+  var r, c, i, t, cell;
+
+  for (r = 0; r < rows; r++) {
+    var rowArr = [];
+    for (c = 0; c < COLS; c++) rowArr.push({ t: 0, el: null });
+    grid.push(rowArr);
+
+    // генерируем левую половину и зеркалим на правую
+    for (c = 0; c < half; c++) {
+      var p = Math.random();
+      if (p < wallP) t = 2;
+      else if (p < wallP + 0.10) t = 3;
+      else if (p < wallP + 0.82) t = 1;
+      else t = 0;
+      grid[r][c].t = t;
+      grid[r][COLS - 1 - c].t = t;
+    }
+
+    // неразрушимые стены не должны перекрыть весь ряд
+    var walls = 0;
+    for (i = 0; i < COLS; i++) if (grid[r][i].t === 2) walls++;
+    var maxWalls = Math.floor(COLS / 3);
+    while (walls > maxWalls) {
+      var cleared = false;
+      for (i = 0; i < half; i++) {
+        if (grid[r][i].t === 2) {
+          grid[r][i].t = 0;
+          grid[r][COLS - 1 - i].t = 0;
+          walls -= 2;
+          cleared = true;
+          break;
+        }
+      }
+      if (!cleared) break;
+    }
+
+    // в каждом ряду не менее двух полностью свободных ячеек — проход для мяча
+    var empt = 0;
+    for (i = 0; i < COLS; i++) if (grid[r][i].t === 0) empt++;
+    var guard = 0;
+    while (empt < 2 && guard < 60) {
+      guard++;
+      c = Math.floor(Math.random() * half);
+      if (grid[r][c].t !== 0) {
+        grid[r][c].t = 0;
+        grid[r][COLS - 1 - c].t = 0;
+        empt += 2;
+      }
+    }
+  }
+
+  // вертикальный проход: сплошная колонна стен недопустима
+  for (c = 0; c < half; c++) {
+    var allWall = true;
+    for (r = 0; r < rows; r++) {
+      if (grid[r][c].t !== 2) { allWall = false; break; }
+    }
+    if (allWall) {
+      r = Math.floor(Math.random() * rows);
+      grid[r][c].t = 0;
+      grid[r][COLS - 1 - c].t = 0;
+    }
+  }
+
+  // создание DOM-элементов кирпичей
+  for (r = 0; r < rows; r++) {
+    for (c = 0; c < COLS; c++) {
+      cell = grid[r][c];
+      if (cell.t === 0) continue;
+      var el = document.createElement('div');
+      if (cell.t === 2) {
+        el.className = 'obj wall';
+      } else {
+        el.className = 'obj brick' + (cell.t === 3 ? ' bonus' : '');
+        el.style.backgroundColor = colors.brick;
+        if (cell.t === 3) {
+          el.style.color = '#ffffff';
+          el.style.textAlign = 'center';
+          el.style.fontWeight = 'bold';
+          el.appendChild(document.createTextNode('+'));
+        }
+      }
+      field.appendChild(el);
+      cell.el = el;
+    }
+  }
+}
+
+function startLevel(lv) {
+  level = lv;
+  var r, c, i;
+  // очистка старых кирпичей
+  for (r = 0; r < grid.length; r++) {
+    for (c = 0; c < COLS; c++) {
+      var cell = grid[r][c];
+      if (cell && cell.el && cell.el.parentNode) cell.el.parentNode.removeChild(cell.el);
+    }
+  }
+  grid = [];
+  clearDrops();
+  for (i = 0; i < balls.length; i++) {
+    var be = balls[i].el;
+    if (be && be.parentNode) be.parentNode.removeChild(be);
+  }
+  balls = [];
+
+  // число рядов растёт с уровнем, но ограничено высотой поля
+  var maxRows = Math.max(4, Math.min(14, Math.floor((FH * 0.55) / Math.max(brickH, 1))));
+  rows = Math.max(4, Math.min(3 + lv, maxRows));
+
+  generateGrid();
+
+  // платформа: ширина сбрасывается на каждом уровне
+  platW = Math.min(basePlatW, FW * 0.55);
+  clampPlatform();
+  positionPlatform();
+
+  addReadyBall();
+  state = 'ready';
+  hideMsg();
+  updateHUD();
+  layout(); // расставить кирпичи и мячи по новой геометрии
+
+  if (lv === 1 && score === 0 && lives === 3) {
+    showMsg('ArcanoidT', 'Уровень 1. Клик или пробел — запуск мяча, мышь или стрелки — платформа.');
+  }
+}
+
+// ---------- геометрия / адаптивность ----------
+
+function layout() {
+  var newW = getWinW();
+  var panelH = panel.offsetHeight || 0;
+  var newH = Math.max(150, getWinH() - panelH);
+  var sx = FW > 0 ? newW / FW : 0;
+  var sy = FH > 0 ? newH / FH : 0;
+  FW = newW;
+  FH = newH;
+  field.style.width = FW + 'px';
+  field.style.height = FH + 'px';
+
+  brickW = FW / COLS;
+  brickH = Math.max(9, Math.min(26, brickW * 0.55));
+
+  // если поле стало слишком низким — убираем нижние ряды кирпичей
+  var maxRowsByH = Math.max(4, Math.floor((FH * 0.55) / brickH));
+  while (grid.length > maxRowsByH && grid.length > 4) {
+    var last = grid.length - 1;
+    var cc;
+    for (cc = 0; cc < COLS; cc++) {
+      var cl = grid[last][cc];
+      if (cl && cl.el && cl.el.parentNode) cl.el.parentNode.removeChild(cl.el);
+    }
+    grid.pop();
+  }
+  rows = grid.length;
+
+  basePlatW = brickW * 2.4;
+  if (platW === 0) platW = basePlatW;
+  platH = Math.max(10, Math.round(brickH * 0.6));
+  platY = FH - platH - 6;
+  speed = Math.max(4, FH * 0.021) * (1 + Math.min(0.5, (level - 1) * 0.03));
+
+  // масштабируем позиции объектов под новый размер поля
+  var i, j;
+  if (sx > 0) {
+    if (platX >= 0) platX *= sx;
+    platW *= sx;
+    for (i = 0; i < balls.length; i++) { balls[i].x *= sx; balls[i].y *= sy; }
+    for (j = 0; j < drops.length; j++) { drops[j].x *= sx; drops[j].y *= sy; }
+  }
+  if (platW > FW * 0.55) platW = FW * 0.55;
+  if (platX < 0) platX = (FW - platW) / 2;
+  clampPlatform();
+
+  // геометрия кирпичей
+  var r, c;
+  for (r = 0; r < rows; r++) {
+    for (c = 0; c < COLS; c++) {
+      var cell = grid[r][c];
+      if (!cell || !cell.el) continue;
+      var el = cell.el;
+      el.style.left = Math.round(c * brickW + 1) + 'px';
+      el.style.top = Math.round(topMargin + r * brickH + 1) + 'px';
+      el.style.width = Math.round(brickW - 2) + 'px';
+      el.style.height = Math.round(brickH - 2) + 'px';
+      if (cell.t === 3) {
+        el.style.fontSize = Math.max(8, Math.round(brickH * 0.65)) + 'px';
+        el.style.lineHeight = Math.round(brickH - 2) + 'px';
+      }
+    }
+  }
+
+  positionPlatform();
+  for (i = 0; i < balls.length; i++) { sizeBall(balls[i]); setBallPos(balls[i]); }
+  for (j = 0; j < drops.length; j++) {
+    drops[j].el.style.left = drops[j].x + 'px';
+    drops[j].el.style.top = drops[j].y + 'px';
+  }
+  positionMsg();
+}
+
+// ---------- сообщения / HUD ----------
+
+function showMsg(bigText, smallText) {
+  setText(msgBig, bigText);
+  setText(msgSmall, smallText);
+  msgEl.style.display = 'block';
+  positionMsg();
+}
+
+function hideMsg() {
+  msgEl.style.display = 'none';
+}
+
+function positionMsg() {
+  if (msgEl.style.display !== 'block') return;
+  var w = msgEl.offsetWidth, h = msgEl.offsetHeight;
+  msgEl.style.left = Math.max(4, Math.round((FW - w) / 2)) + 'px';
+  msgEl.style.top = Math.max(4, Math.round((FH - h) / 2)) + 'px';
+}
+
+function updateHUD() {
+  setText(hudScore, String(score));
+  setText(hudLevel, String(level));
+  setText(hudLives, String(lives));
+}
+
+// ---------- бонусы ----------
+
+function applyBonus(type) {
+  var i;
+  if (type === 'multi') {
+    var target = Math.min(MAX_BALLS, balls.length * 3);
+    var snapshot = balls.slice(0);
+    var k = 0;
+    while (balls.length < target && k < MAX_BALLS * 3) {
+      k++;
+      var src = snapshot[Math.floor(Math.random() * snapshot.length)];
+      if (!src || src.ready) break;
+      var off = (Math.random() - 0.5) * 0.9;
+      var cos = Math.cos(off), sin = Math.sin(off);
+      var nb = addBall(src.x, src.y, src.dx * cos - src.dy * sin, src.dx * sin + src.dy * cos);
+      setBallPos(nb);
+    }
+  } else if (type === 'wide') {
+    platW = Math.min(FW * 0.55, platW * 1.35);
+    clampPlatform();
+    positionPlatform();
+  } else if (type === 'life') {
+    lives = Math.min(99, lives + 1);
+  }
+  updateHUD();
+}
+
+function moveDrops() {
+  var i;
+  for (i = drops.length - 1; i >= 0; i--) {
+    var d = drops[i];
+    d.y += FH * 0.007;
+    if (state === 'play' && d.y + 16 >= platY && d.y <= platY + platH + 8 &&
+        d.x + 20 >= platX && d.x <= platX + platW) {
+      applyBonus(d.type);
+      score += 25;
+      updateHUD();
+      removeDrop(i);
+      continue;
+    }
+    if (d.y > FH + 20) { removeDrop(i); continue; }
+    d.el.style.left = d.x + 'px';
+    d.el.style.top = d.y + 'px';
+  }
+}
+
+// ---------- столкновения ----------
+
+function collideBricks(b) {
+  var c1 = Math.floor((b.x - b.r) / brickW); if (c1 < 0) c1 = 0;
+  var c2 = Math.floor((b.x + b.r) / brickW); if (c2 >= COLS) c2 = COLS - 1;
+  var r1 = Math.floor((b.y - b.r - topMargin) / brickH); if (r1 < 0) r1 = 0;
+  var r2 = Math.floor((b.y + b.r - topMargin) / brickH); if (r2 >= grid.length) r2 = grid.length - 1;
+  var r, c;
+  for (r = r1; r <= r2; r++) {
+    if (r < 0 || r >= grid.length) continue;
+    for (c = c1; c <= c2; c++) {
+      var cell = grid[r][c];
+      if (!cell || cell.t === 0) continue;
+      var cx1 = c * brickW;
+      var cy1 = topMargin + r * brickH;
+      var cx2 = cx1 + brickW;
+      var cy2 = cy1 + brickH;
+      if (b.x + b.r <= cx1 || b.x - b.r >= cx2 || b.y + b.r <= cy1 || b.y - b.r >= cy2) continue;
+      // глубина пересечения по осям — по меньшей отражаем
+      var px = Math.min(b.x + b.r, cx2) - Math.max(b.x - b.r, cx1);
+      var py = Math.min(b.y + b.r, cy2) - Math.max(b.y - b.r, cy1);
+      if (px < py) {
+        b.dx = -b.dx;
+        if (b.x < (cx1 + cx2) / 2) b.x = cx1 - b.r; else b.x = cx2 + b.r;
+      } else {
+        b.dy = -b.dy;
+        if (b.y < (cy1 + cy2) / 2) b.y = cy1 - b.r; else b.y = cy2 + b.r;
+      }
+      if (cell.t !== 2) hitBrick(r, c); // серые стены неразрушимы
+      return;
+    }
+  }
+}
+
+function stepCollide(b) {
+  // стены поля
+  if (b.x - b.r < 0) { b.x = b.r; b.dx = Math.abs(b.dx); }
+  if (b.x + b.r > FW) { b.x = FW - b.r; b.dx = -Math.abs(b.dx); }
+  if (b.y - b.r < 0) { b.y = b.r; b.dy = Math.abs(b.dy); }
+  if (b.y - b.r > FH) { b.dead = true; return; }
+  // платформа
+  if (b.dy > 0 && b.y + b.r >= platY && b.y - b.r <= platY + platH &&
+      b.x + b.r >= platX && b.x - b.r <= platX + platW) {
+    var rel = (b.x - (platX + platW / 2)) / (platW / 2);
+    if (rel > 1) rel = 1;
+    if (rel < -1) rel = -1;
+    var ang = rel * 1.05; // до ~60 градусов от вертикали
+    b.dx = Math.sin(ang);
+    b.dy = -Math.cos(ang);
+    b.y = platY - b.r - 1;
+  }
+  collideBricks(b);
+}
+
+function hitBrick(r, c) {
+  var cell = grid[r][c];
+  if (!cell || cell.t === 0) return;
+  var wasBonus = cell.t === 3;
+  if (cell.el && cell.el.parentNode) cell.el.parentNode.removeChild(cell.el);
+  cell.t = 0;
+  cell.el = null;
+  if (wasBonus) {
+    score += 50;
+    spawnDrop(c * brickW + brickW / 2 - 16, topMargin + r * brickH + brickH / 2 - 8);
+  } else {
+    score += 10;
+  }
+  updateHUD();
+  checkLevelCleared();
+}
+
+function checkLevelCleared() {
+  var r, c, left = 0;
+  for (r = 0; r < grid.length; r++) {
+    for (c = 0; c < COLS; c++) {
+      if (grid[r][c].t === 1 || grid[r][c].t === 3) left++;
+    }
+  }
+  if (left === 0 && state === 'play') {
+    score += 100;
+    state = 'levelup';
+    updateHUD();
+    showMsg('Уровень ' + level + ' пройден!', '+100 очков. Загружаем уровень ' + (level + 1) + '...');
+    setTimeout(nextLevel, 1100);
+  }
+}
+
+function nextLevel() {
+  if (state === 'levelup') startLevel(level + 1);
+}
+
+function loseLife() {
+  lives--;
+  updateHUD();
+  clearDrops();
+  if (lives <= 0) {
+    state = 'over';
+    showMsg('Игра окончена', 'Всего очков: ' + score + '. Клик или пробел — новая игра.');
+  } else {
+    platW = Math.min(basePlatW, FW * 0.55);
+    clampPlatform();
+    positionPlatform();
+    addReadyBall();
+    state = 'ready';
+    showMsg('Мяч потерян', 'Осталось жизней: ' + lives + '. Клик или пробел — запуск.');
+  }
+}
+
+// ---------- игровой цикл ----------
+
+function moveBalls() {
+  var i, s, b;
+  for (i = balls.length - 1; i >= 0; i--) {
+    b = balls[i];
+    if (b.ready) continue;
+    b.dead = false;
+    // дробим шаг, чтобы мяч не проскакивал сквозь тонкие кирпичи
+    var steps = speed > brickH * 0.7 ? 3 : 1;
+    for (s = 0; s < steps && !b.dead; s++) {
+      b.x += b.dx * (speed / steps);
+      b.y += b.dy * (speed / steps);
+      stepCollide(b);
+    }
+    if (b.dead) { removeBall(i); continue; }
+    setBallPos(b);
+  }
+  if (balls.length === 0 && state === 'play') loseLife();
+}
+
+function tick() {
+  var i, b;
+  if (state !== 'over') {
+    var dir = (keyRight ? 1 : 0) - (keyLeft ? 1 : 0);
+    if (dir !== 0) {
+      platX += dir * FW * 0.02;
+      clampPlatform();
+      positionPlatform();
+    }
+  }
+  if (state === 'ready') {
+    for (i = 0; i < balls.length; i++) {
+      b = balls[i];
+      if (b.ready) {
+        b.x = platX + platW / 2;
+        b.y = platY - b.r - 2;
+        setBallPos(b);
+      }
+    }
+  } else if (state === 'play') {
+    moveBalls();
+  }
+  moveDrops();
+}
+
+// ---------- управление ----------
+
+function launch() {
+  if (state === 'over') { newGame(); return; }
+  if (state !== 'ready') return;
+  state = 'play';
+  var i, b;
+  for (i = 0; i < balls.length; i++) {
+    b = balls[i];
+    if (b.ready) {
+      b.ready = false;
+      var a = Math.random() * 0.6 - 0.3; // небольшой случайный угол
+      b.dx = Math.sin(a);
+      b.dy = -Math.cos(a);
+    }
+  }
+  hideMsg();
+}
+
+function onKeyDown(e) {
+  e = e || window.event;
+  if (!e) return true;
+  var k = e.keyCode;
+  if (k === 37) { keyLeft = true; }
+  else if (k === 39) { keyRight = true; }
+  else if (k === 32 || k === 13) { launch(); }
+  else { return true; }
+  if (e.preventDefault) e.preventDefault();
+  e.returnValue = false;
+  return false;
+}
+
+function onKeyUp(e) {
+  e = e || window.event;
+  if (!e) return true;
+  var k = e.keyCode;
+  if (k === 37) keyLeft = false;
+  if (k === 39) keyRight = false;
+  return true;
+}
+
+function onMouseMove(e) {
+  e = e || window.event;
+  if (!e || state === 'over') return;
+  var clientX = (typeof e.clientX === 'number') ? e.clientX : 0;
+  platX = clientX - getAbsLeft(field) - platW / 2;
+  clampPlatform();
+  positionPlatform();
+}
+
+function onFieldClick() {
+  launch();
+}
+
+function onTouchMove(e) {
+  e = e || window.event;
+  if (e && e.touches && e.touches.length && e.touches[0]) {
+    if (state !== 'over') {
+      platX = e.touches[0].clientX - getAbsLeft(field) - platW / 2;
+      clampPlatform();
+      positionPlatform();
+    }
+    if (e.preventDefault) e.preventDefault();
+  }
+  return false;
+}
+
+function onTouchEnd() {
+  launch();
+  return false;
+}
+
+function onColorChange() {
+  colors.brick = document.getElementById('selBrick').value;
+  colors.plat = document.getElementById('selPlat').value;
+  colors.ball = document.getElementById('selBall').value;
+  colors.bg = document.getElementById('selBg').value;
+  applyColors();
+}
+
+function applyColors() {
+  var r, c, i;
+  field.style.backgroundColor = colors.bg;
+  msgEl.style.backgroundColor = colors.bg;
+  platEl.style.backgroundColor = colors.plat;
+  for (i = 0; i < balls.length; i++) {
+    balls[i].el.style.backgroundColor = colors.ball;
+  }
+  for (r = 0; r < grid.length; r++) {
+    for (c = 0; c < COLS; c++) {
+      var cell = grid[r][c];
+      if (cell && cell.el && cell.t !== 2) cell.el.style.backgroundColor = colors.brick;
+    }
+  }
+}
+
+function newGame() {
+  score = 0;
+  lives = 3;
+  updateHUD();
+  startLevel(1);
+}
+
+// ---------- запуск ----------
+
+function init() {
+  panel = document.getElementById('panel');
+  field = document.getElementById('field');
+  hudScore = document.getElementById('hudScore');
+  hudLevel = document.getElementById('hudLevel');
+  hudLives = document.getElementById('hudLives');
+  msgEl = document.getElementById('msg');
+  msgBig = document.getElementById('msgBig');
+  msgSmall = document.getElementById('msgSmall');
+
+  platEl = document.createElement('div');
+  platEl.className = 'obj plat';
+  field.appendChild(platEl);
+
+  document.getElementById('btnNew').onclick = newGame;
+  document.getElementById('selBrick').onchange = onColorChange;
+  document.getElementById('selPlat').onchange = onColorChange;
+  document.getElementById('selBall').onchange = onColorChange;
+  document.getElementById('selBg').onchange = onColorChange;
+
+  window.onresize = layout;
+  document.onmousemove = onMouseMove;
+  document.onkeydown = onKeyDown;
+  document.onkeyup = onKeyUp;
+  document.ontouchmove = onTouchMove;
+  document.ontouchend = onTouchEnd;
+  field.onclick = onFieldClick;
+  field.onselectstart = function () { return false; };
+
+  applyColors();
+  layout();
+  startLevel(1);
+  setInterval(tick, TICK_MS);
+}
+
+init();
+</script>
+</body>
+</html>
