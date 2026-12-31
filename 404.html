@@ -1,32 +1,45 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#000000">
-<meta name="robots" content="noindex">
-<title>404 — TriuzedNetwork</title>
-<style>
-  html, body { margin: 0; padding: 0; height: 100%; }
-  body {
-    background: #000;
-    text-align: center;
-  }
-  /* Вертикальное центрирование без flexbox — работает и в старых браузерах */
-  body:before {
-    content: "";
-    display: inline-block;
-    height: 100%;
-    vertical-align: middle;
-  }
-  body img {
-    vertical-align: middle;
-    max-width: 92%;
-    height: auto;
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="robots" content="noindex">
+  <title>404 — TriuzedNetwork</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+    }
+    table {
+      width: 100%;
+      height: 100%;
+      border-collapse: collapse;
+    }
+    td {
+      text-align: center;
+      vertical-align: middle;
+      padding: 0;
+    }
+    img {
+      width: auto;
+      height: auto;
+      max-width: 160px;
+      max-height: 160px;
+      border: 0;
+    }
+  </style>
 </head>
 <body>
-  <img src="./images/404.png" alt="404">
+  <table>
+    <tr>
+      <td>
+        <img src="/images/404.png" alt="404">
+      </td>
+    </tr>
+  </table>
 </body>
 </html>
