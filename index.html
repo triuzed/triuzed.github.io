@@ -1,80 +1,265 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000080">
 <title>TriuzedNetwork</title>
 <style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
   body {
+    min-height: 100vh;
+    font-family: "Segoe UI", Selawik, system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #0c3a66;
     background-color: #000080;
     background-image: url('./images/bgold.png');
     background-repeat: repeat;
-    margin: 0;
-    padding: 0;
-    min-height: 100vh;
   }
-  .page {
-    max-width: 700px;
-    width: 92%;
-    margin: 0 auto;
-    padding: clamp(20px, 6vw, 60px) 0;
+  ::selection { background: rgba(120, 190, 255, .55); }
+
+  .page { max-width: 780px; width: 94%; margin: 0 auto; padding: 40px 0 56px; }
+
+  h1 {
+    margin: 0 0 6px;
+    font-weight: 300;
+    font-size: clamp(2.1rem, 7vw, 3.5rem);
+    text-align: center;
+    color: #ffffff;
+    letter-spacing: .5px;
+    text-shadow: 0 0 22px rgba(140, 210, 255, .95), 0 0 6px rgba(255, 255, 255, .55), 0 2px 12px rgba(0, 50, 110, .6);
+    word-wrap: break-word;
+    animation: fadeDown .6s ease-out;
+  }
+  .welcome {
+    margin: 0 0 20px;
+    text-align: center;
+    color: rgba(255, 255, 255, .92);
+    font-weight: 300;
+    font-size: clamp(.95rem, 3vw, 1.15rem);
+    letter-spacing: .4px;
+    text-shadow: 0 1px 8px rgba(0, 40, 100, .6);
+    animation: fadeDown .7s ease-out;
+  }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+  /* ===== Стеклянная панель (Aero) ===== */
+  .window {
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(233, 243, 255, .55);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    border: 1px solid rgba(255, 255, 255, .75);
+    box-shadow: 0 14px 48px rgba(0, 15, 45, .55), inset 0 1px 0 rgba(255, 255, 255, .9);
+    animation: winIn .5s ease-out;
+  }
+  @keyframes winIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+
+  .content { padding: 26px clamp(16px, 5vw, 38px) 30px; }
+
+  .card {
+    padding: 0;
+    margin: 0 0 26px;
     text-align: center;
   }
-  h1 {
-    font-family: "Comic Sans MS", "Comic Sans", cursive;
-    color: #ffff00;
-    font-size: clamp(2rem, 8vw, 4rem);
-    text-shadow: 3px 3px 0 #ff0000, 6px 6px 0 #000000;
-    margin: 0 0 0.5em 0;
-    word-wrap: break-word;
+  .card:last-child { margin-bottom: 0; }
+  .card + .card { padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .45); }
+
+  .label {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #14406e;
+    letter-spacing: .3px;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .8);
   }
-  .caption {
-    font-family: "Comic Sans MS", "Comic Sans", cursive;
-    color: #ffffff;
-    font-size: clamp(0.9rem, 3vw, 1.1rem);
-    margin-bottom: 12px;
-  }
-  .badge {
-    display: inline-block;
-    border: 0;
-  }
+  .label + .label { margin-top: 16px; }
+
+  /* ===== Бейджи ===== */
+  .badges { display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; margin: 4px 0 6px; }
+  .badge { display: inline-block; line-height: 0; text-decoration: none; }
   .badge img {
-    width: 88px;
-    height: 31px;
-    max-width: 100%;
-    height: auto;
+    width: 88px; height: 31px;
     image-rendering: pixelated;
+    border-radius: 2px;
+    box-shadow: 0 1px 5px rgba(0, 30, 80, .35);
+    transition: transform .15s ease, box-shadow .15s ease;
   }
-  .code-label {
-    font-family: "Comic Sans MS", "Comic Sans", cursive;
-    color: #00ff00;
-    font-size: clamp(0.85rem, 3vw, 1rem);
-    margin: 28px 0 6px 0;
+  .badge:hover img { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0, 30, 80, .4); }
+
+  /* ===== Глянцевая кнопка Aero ===== */
+  .aero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 26px;
+    border: 1px solid #6ea3d8;
+    border-radius: 5px;
+    background: linear-gradient(to bottom, #f2f9ff 0%, #d5e8fd 48%, #aacdf2 52%, #8ab6e6 100%);
+    color: #0a3d70;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    text-decoration: none;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .85);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 3px 9px rgba(0, 40, 90, .28);
+    cursor: pointer;
+    transition: box-shadow .15s ease, filter .15s ease, transform .1s ease;
   }
-  .code-box {
-    width: 100%;
-    max-width: 560px;
-    box-sizing: border-box;
-    background: #000000;
-    color: #00ff00;
-    border: 3px ridge #c0c0c0;
-    font-family: "Courier New", Courier, monospace;
-    font-size: 12px;
-    padding: 8px;
-    resize: none;
-    overflow-x: auto;
+  .aero-btn:hover {
+    filter: brightness(1.05);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 3px 14px rgba(60, 140, 230, .55);
+  }
+  .aero-btn:active { transform: translateY(1px); box-shadow: inset 0 2px 5px rgba(0, 40, 90, .25); }
+  .aero-btn-sm { padding: 6px 14px; font-size: 13px; }
+  .tri {
+    width: 0; height: 0; flex: none;
+    border-left: 10px solid currentColor;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
   }
 
-  /* ===== Зимнее оформление (ASCII снег + ASCII гирлянда) ===== */
-  .snowflake {
+  /* ===== Поля ввода (Aero) ===== */
+  textarea {
+    width: 100%;
+    max-width: 560px;
+    border: 1px solid #9fc3e8;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, .93);
+    color: #0e3a67;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 9px 10px;
+    resize: vertical;
+    cursor: text;
+    box-shadow: inset 0 1px 3px rgba(0, 40, 90, .12);
+  }
+  select {
+    width: auto; min-width: 260px; max-width: 100%;
+    border: 1px solid #9fc3e8;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, .93);
+    color: #0e3a67;
+    font-family: inherit; font-size: 13px;
+    padding: 7px 30px 7px 12px;
+    cursor: pointer;
+    appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%234a78ab'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 3px rgba(0, 40, 90, .18);
+  }
+  textarea:focus, select:focus {
+    outline: none;
+    border-color: #4d94da;
+    box-shadow: 0 0 8px rgba(77, 148, 218, .55), inset 0 1px 3px rgba(0, 40, 90, .1);
+  }
+
+  /* ===== Отсчёт до Нового года (базовая раскладка) ===== */
+  .content .ny-timer {
+    display: inline-flex;
+    gap: 8px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    padding: 12px 16px;
+    border-radius: 8px;
+    max-width: 100%;
+    user-select: none;
+  }
+  .content .ny-cell { min-width: 62px; text-align: center; }
+  .content .ny-num {
+    font-size: clamp(1.4rem, 5vw, 2.2rem);
+    font-weight: 600;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  .content .ny-cap { font-size: 10px; letter-spacing: 2px; margin-top: 4px; }
+  /* Стиль по умолчанию — стекло (Aero). Остальные 24 стиля подключает скрипт. */
+  .glass { background: rgba(255, 255, 255, .42); border: 1px solid rgba(255, 255, 255, .8); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #0c3a66; box-shadow: 0 6px 24px rgba(0, 25, 70, .28), inset 0 1px 0 rgba(255, 255, 255, .9); }
+  .glass .ny-num { text-shadow: 0 1px 2px rgba(255, 255, 255, .95); }
+  .glass .ny-cap { color: #2c5b8f; }
+  .cd-controls { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 4px; }
+  .cd-controls .label { margin: 0; }
+
+  /* ===== Счётчик посещений ===== */
+  .hit-counter { display: inline-flex; gap: 4px; }
+  .hit-digit {
+    min-width: 30px;
+    padding: 5px 7px;
+    border: 1px solid rgba(255, 255, 255, .85);
+    border-radius: 4px;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, .92), rgba(216, 234, 252, .88) 50%, rgba(186, 213, 245, .88));
+    color: #0c3a66;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-weight: 700;
+    font-size: 19px;
+    line-height: 1;
+    text-align: center;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .8);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 2px 6px rgba(0, 40, 90, .22);
+  }
+  .hint { margin: 10px 0 0; font-size: 11.5px; color: #35618f; }
+
+  /* ===== Настройки зимы (расширенные, переключатели Aero) ===== */
+  body.no-snow .snowflake { display: none; }
+  body.no-garland .garland { display: none; }
+  body.no-blink .ascii-bulb { animation: none; }
+  /* Раскладка без flexbox — чтобы панель не разваливалась в старых браузерах */
+  .winter-panel { max-width: 340px; margin: 0 auto; text-align: left; }
+  .wrow {
+    display: block;
+    margin: 12px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #14406e;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .8);
+  }
+  .wrow > * { vertical-align: middle; }
+  .wrow .tgl { display: inline-block; margin-right: 9px; }
+  .wrow .wlabel { margin-right: 8px; cursor: pointer; }
+  .wrow select { min-width: 130px; max-width: 55%; width: auto; padding-top: 5px; padding-bottom: 5px; margin: 0; }
+
+  .tgl { position: relative; width: 44px; height: 22px; flex: none; }
+  .tgl input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 2; }
+  .tgl .track {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    border: 1px solid #6ea3d8;
+    border-radius: 11px;
+    background: linear-gradient(to bottom, #dfeaf6, #c2d7ee);
+    box-shadow: inset 0 1px 3px rgba(0, 40, 90, .3);
+    transition: background .15s ease;
+  }
+  .tgl .knob {
+    position: absolute; top: 2px; left: 2px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: linear-gradient(to bottom, #ffffff, #dceafa 50%, #b7d3ef);
+    border: 1px solid rgba(90, 130, 180, .75);
+    box-shadow: 0 1px 3px rgba(0, 30, 80, .35), inset 0 1px 0 #fff;
+    transition: left .15s ease;
+  }
+  .tgl input:checked ~ .track { background: linear-gradient(to bottom, #8ec4f4, #4a90d9); border-color: #3a7ec4; }
+  .tgl input:checked ~ .knob { left: 24px; }
+
+  /* ===== Зимнее оформление (ASCII снег + ASCII гирлянда, моноширинный шрифт) ===== */
+  .snow-layer {
     position: fixed;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .snowflake {
+    position: absolute;
     top: -20px;
     color: #ffffff;
     font-family: "Courier New", Courier, monospace;
     font-weight: bold;
     pointer-events: none;
-    z-index: 100;
     user-select: none;
+    text-shadow: 0 0 6px rgba(185, 225, 255, .85);
     animation-name: snow-fall;
     animation-timing-function: linear;
     animation-iteration-count: infinite;
@@ -99,196 +284,311 @@
     padding: 4px 0 2px 0;
     white-space: nowrap;
     overflow: hidden;
-    box-sizing: border-box;
     pointer-events: none;
     z-index: 101;
   }
-  .garland .wire { color: #555555; }
+  .garland .wire { color: #8fa8c8; }
   .garland .ascii-bulb { animation: blink 1.2s infinite; text-shadow: 0 0 6px currentColor; }
   @keyframes blink {
     0%, 100% { opacity: 1; }
     50%      { opacity: 0.2; text-shadow: none; }
   }
-
-  /* ===== Отсчёт до Нового года ===== */
-  .ny-box {
-    margin-top: 36px;
-  }
-  .ny-select {
-    display: block;
-    margin: 8px auto 16px auto;
-    max-width: 300px;
-    width: 90%;
-    background: #000000;
-    color: #ffff00;
-    border: 3px ridge #c0c0c0;
-    font-family: "Comic Sans MS", "Comic Sans", cursive;
-    font-size: 14px;
-    padding: 6px;
-  }
-  .ny-timer {
-    display: inline-flex;
-    gap: 8px;
-    font-family: "Courier New", Courier, monospace;
-    padding: 10px 14px;
-    border-radius: 4px;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-  .ny-cell {
-    min-width: 62px;
-    text-align: center;
-  }
-  .ny-num {
-    font-size: clamp(1.3rem, 5vw, 2.1rem);
-    font-weight: bold;
-    line-height: 1.1;
-  }
-  .ny-cap {
-    font-size: 10px;
-    letter-spacing: 2px;
-    margin-top: 3px;
-  }
-
-  /* ===== Счётчик посещений ===== */
-  .hit-counter {
-    display: inline-flex;
-    gap: 2px;
-    margin-top: 6px;
-  }
-  .hit-digit {
-    background: #000000;
-    color: #00ff00;
-    border: 2px inset #808080;
-    font-family: "Courier New", Courier, monospace;
-    font-weight: bold;
-    font-size: 20px;
-    padding: 3px 6px;
-  }
-
-  /* ===== Ссылка ArcanoidT ===== */
-  .game-link {
-    display: inline-block;
-    margin-top: 8px;
-    font-family: "Comic Sans MS", "Comic Sans", cursive;
-    font-size: clamp(1.1rem, 4vw, 1.6rem);
-    font-weight: bold;
-    color: #00ff00;
-    background: #000000;
-    border: 4px ridge #c0c0c0;
-    padding: 8px 24px;
-    text-decoration: none;
-    text-shadow: 0 0 8px #0f0;
-  }
-  .game-link:hover {
-    color: #ffff00;
-    text-shadow: 0 0 8px #ff0;
-    border-color: #ffff00;
-  }
-
 </style>
 </head>
 <body>
   <div class="page">
     <h1>TriuzedNetwork</h1>
+    <p class="welcome">Добро пожаловать!</p>
 
-    <p class="caption">Поставь нашу кнопочку к себе на сайт!</p>
+    <div class="window">
+      <div class="content">
+        <section class="card">
+          <p class="label">Поставь нашу кнопочку к себе на сайт!</p>
+          <div class="badges">
+            <a class="badge" href="https://triuzed.duckdns.org"><img src="./images/triuzedOG.gif" alt="TriuzedNetwork" width="88" height="31"></a>
+            <span class="badge"><img src="./images/better.gif" alt="Better" width="88" height="31" onerror="this.parentElement.style.display='none'"></span>
+          </div>
+          <p class="label">Код для вставки:</p>
+          <textarea rows="3" readonly onclick="this.select()">&lt;a href="https://triuzed.duckdns.org"&gt;&lt;img src="https://triuzed.duckdns.org/images/triuzedOG.gif" width="88" height="31" border="0" alt="TriuzedNetwork"&gt;&lt;/a&gt;</textarea>
+        </section>
 
-    <a class="badge" href="#"><img src="./images/triuzedOG.gif" alt="TriuzedNetwork" width="88" height="31"></a>
+        <section class="card">
+          <p class="label">Играй в наш арканоид:</p>
+          <a class="aero-btn" href="https://triuzed.duckdns.org/arcanoidt" target="_blank" rel="noopener"><span class="tri"></span>ArcanoidT</a>
+        </section>
 
-    <p style="margin: 10px 0 0 0;">
-      <img class="badge" src="./images/better.gif" alt="Better" width="88" height="31">
-    </p>
+        <section class="card">
+          <p class="label">Отсчёт до Нового года:</p>
+          <div class="ny-timer glass" id="nyTimer">
+            <div class="ny-cell"><div class="ny-num" id="nyD">--</div><div class="ny-cap">ДНЕЙ</div></div>
+            <div class="ny-cell"><div class="ny-num" id="nyH">--</div><div class="ny-cap">ЧАСОВ</div></div>
+            <div class="ny-cell"><div class="ny-num" id="nyM">--</div><div class="ny-cap">МИНУТ</div></div>
+            <div class="ny-cell"><div class="ny-num" id="nyS">--</div><div class="ny-cap">СЕКУНД</div></div>
+          </div>
+          <div class="cd-controls">
+            <label class="label" for="nyStyleSelect">Стиль отсчёта:</label>
+            <select id="nyStyleSelect"></select>
+          </div>
+          <p class="label">Код отсчёта для вставки (с выбранным стилем):</p>
+          <textarea id="nyEmbed" rows="8" readonly onclick="this.select()"></textarea>
+        </section>
 
-    <p class="code-label">Код для вставки:</p>
-    <textarea class="code-box" rows="3" readonly onclick="this.select()">&lt;a href="http://triuzed.net"&gt;&lt;img src="./images/triuzedOG.gif" width="88" height="31" border="0" alt="TriuzedNetwork"&gt;&lt;/a&gt;</textarea>
+        <section class="card">
+          <p class="label">Счётчик посещений:</p>
+          <div class="hit-counter" id="hitCounter"></div>
+          <p class="hint">Считается без сервера — в этом браузере (localStorage).</p>
+        </section>
 
-    <div class="ny-box">
-      <p class="caption" style="margin-bottom:8px;">Играй в наш арканоид:</p>
-      <a class="game-link" href="http://triuzed.duckdns.org/arcanoidt">ArcanoidT</a>
-    </div>
-
-    <div class="ny-box">
-      <p class="code-label" style="margin-top:0;">Отсчёт до Нового года:</p>
-      <select class="ny-select" id="nyStyleSelect"></select>
-      <div class="ny-timer" id="nyTimer">
-        <div class="ny-cell"><div class="ny-num" id="nyD">--</div><div class="ny-cap">ДНЕЙ</div></div>
-        <div class="ny-cell"><div class="ny-num" id="nyH">--</div><div class="ny-cap">ЧАСОВ</div></div>
-        <div class="ny-cell"><div class="ny-num" id="nyM">--</div><div class="ny-cap">МИНУТ</div></div>
-        <div class="ny-cell"><div class="ny-num" id="nyS">--</div><div class="ny-cap">СЕКУНД</div></div>
+        <section class="card" id="winterCard" style="display:none">
+          <p class="label">Настройки зимы:</p>
+          <div class="winter-panel">
+            <label class="wrow">
+              <span class="tgl"><input type="checkbox" id="snowToggle"><span class="track"></span><span class="knob"></span></span>
+              <span>Снег</span>
+            </label>
+            <label class="wrow">
+              <span class="tgl"><input type="checkbox" id="garlandToggle"><span class="track"></span><span class="knob"></span></span>
+              <span>Гирлянда</span>
+            </label>
+            <div class="wrow">
+              <label class="wlabel" for="snowDensity">Плотность снега:</label>
+              <select id="snowDensity">
+                <option value="0">Мало</option>
+                <option value="1">Средне</option>
+                <option value="2">Много</option>
+              </select>
+            </div>
+            <div class="wrow">
+              <label class="wlabel" for="snowSpeed">Скорость снега:</label>
+              <select id="snowSpeed">
+                <option value="0">Медленно</option>
+                <option value="1">Обычная</option>
+                <option value="2">Быстро</option>
+              </select>
+            </div>
+            <label class="wrow">
+              <span class="tgl"><input type="checkbox" id="blinkToggle"><span class="track"></span><span class="knob"></span></span>
+              <span>Мигание гирлянды</span>
+            </label>
+            <label class="wrow">
+              <span class="tgl"><input type="checkbox" id="asciiToggle"><span class="track"></span><span class="knob"></span></span>
+              <span>Только ASCII-символы (без ❄)</span>
+            </label>
+            <div class="wrow">
+              <button type="button" id="winterReset" class="aero-btn aero-btn-sm">Сбросить настройки</button>
+            </div>
+          </div>
+          <p class="hint">Появляется зимой (дек–фев); ?winter=1 — включить вне сезона. Настройки хранятся в этом браузере. Слабому устройству: плотность «Мало», мигание выкл.</p>
+        </section>
       </div>
-      <p class="code-label">Код отсчёта для вставки (со выбранным стилем):</p>
-      <textarea class="code-box" id="nyEmbed" rows="8" readonly onclick="this.select()"></textarea>
-    </div>
-
-    <div class="ny-box">
-      <p class="code-label" style="margin-top:0;">Счётчик посещений:</p>
-      <div class="hit-counter" id="hitCounter"></div>
     </div>
   </div>
 
   <script>
-    // Зимнее оформление: снег + гирлянда.
+    // Зимнее оформление: ASCII-снег + ASCII-гирлянда + расширенные настройки.
+    // Всё написано в стиле ES5 и с запасными вариантами — ради старых браузеров и слабых устройств:
+    //  - без URLSearchParams, classList, стрелочных функций и шаблонных строк;
+    //  - localStorage только через try/catch (нет или отключён — работают значения по умолчанию);
+    //  - если CSS-анимации не поддерживаются, снег раскладывается по экрану статично,
+    //    а гирлянда просто горит без мигания.
     // Зима = декабрь (11), январь (0), февраль (1).
-    // Для проверки вне сезона открой страницу с ?winter=1
+    // Принудительно включить/выключить: ?winter=1 / ?winter=0
     (function () {
+      var card = document.getElementById('winterCard');
+
+      // Параметр winter разбираем вручную — URLSearchParams в старых браузерах нет
+      function getParam(name) {
+        var m = window.location.search.match(new RegExp('[?&]' + name + '=([^&]*)'));
+        return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : null;
+      }
+
       var now = new Date();
       var month = now.getMonth();
       var isWinter = (month === 11 || month === 0 || month === 1);
-      var params = new URLSearchParams(window.location.search);
-      if (params.get('winter') === '0') isWinter = false;
-      if (params.get('winter') === '1') isWinter = true;
-      if (!isWinter) return;
+      var w = getParam('winter');
+      if (w === '0') isWinter = false;
+      if (w === '1') isWinter = true;
+      if (!isWinter) return; // панель скрыта inline-стилем по умолчанию — сработает в любом браузере
 
-      // ASCII-снежинки
-      var flakes = ['*', '*', '.', 'o', '+'];
-      var count = window.innerWidth < 600 ? 25 : 45;
-      for (var i = 0; i < count; i++) {
-        var f = document.createElement('div');
-        f.className = 'snowflake';
-        f.textContent = flakes[Math.floor(Math.random() * flakes.length)];
-        f.style.left = (Math.random() * 100) + 'vw';
-        f.style.fontSize = (10 + Math.random() * 14) + 'px';
-        f.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
-        f.style.animationDuration = (6 + Math.random() * 10) + 's';
-        f.style.animationDelay = (-Math.random() * 16) + 's';
-        document.body.appendChild(f);
+      // Помощники (без classList и addEventListener — для старых браузеров)
+      function setCls(el, cls, on) {
+        var arr = el.className.split(' ');
+        var out = [], found = false, i;
+        for (i = 0; i < arr.length; i++) {
+          if (arr[i] === cls) { found = true; if (!on) continue; }
+          if (arr[i] !== '') out.push(arr[i]);
+        }
+        if (on && !found) out.push(cls);
+        el.className = out.join(' ');
+      }
+      function on(el, ev, fn) {
+        if (el.addEventListener) el.addEventListener(ev, fn, false);
+        else if (el.attachEvent) el.attachEvent('on' + ev, fn);
+      }
+      function setText(el, t) {
+        if (el.textContent !== undefined) el.textContent = t;
+        else el.innerText = t;
       }
 
-      // ASCII-гирлянда: -o-oOo-o- в моноширинном шрифте
-      var colors = ['#ff0000', '#ffcc00', '#00cc00', '#0099ff', '#ff33cc'];
-      var bulbChars = ['o', 'O', '*', '@'];
-      var g = document.createElement('div');
-      g.className = 'garland';
-      var step = Math.max(Math.floor(window.innerWidth / 24), 20);
-      var html = '';
-      for (var j = 0; j < step; j++) {
-        if (j % 2 === 0) {
-          html += '<span class="wire">-</span>';
-        } else {
-          var c = colors[(j >> 1) % colors.length];
-          var ch = bulbChars[Math.floor(Math.random() * bulbChars.length)];
-          html += '<span class="ascii-bulb" style="color:' + c + ';animation-delay:' + ((j >> 1) % 3 * 0.4) + 's">' + ch + '</span>';
+      // Есть ли CSS-анимации: если нет — снег лежит статично, гирлянда горит ровно
+      var animOK = false;
+      (function () {
+        var probe = document.createElement('div');
+        var props = ['animationName', 'webkitAnimationName', 'MozAnimationName', 'msAnimationName', 'OAnimationName'];
+        for (var i = 0; i < props.length; i++) {
+          if (probe.style[props[i]] !== undefined) { animOK = true; return; }
+        }
+      })();
+
+      // Ширина окна (innerWidth отсутствует в старых IE)
+      var vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+
+      // Настройки зимы (сохраняются в localStorage)
+      function defaults() {
+        return { snow: true, garland: true, density: 1, speed: 1, blink: true, ascii: false };
+      }
+      var cfg = defaults();
+      try {
+        var raw = localStorage.getItem('triuzed_winter');
+        if (raw && typeof JSON !== 'undefined' && JSON.parse) {
+          var savedCfg = JSON.parse(raw);
+          if (savedCfg && typeof savedCfg === 'object') {
+            if (typeof savedCfg.snow === 'boolean') cfg.snow = savedCfg.snow;
+            if (typeof savedCfg.garland === 'boolean') cfg.garland = savedCfg.garland;
+            if (typeof savedCfg.blink === 'boolean') cfg.blink = savedCfg.blink;
+            if (typeof savedCfg.ascii === 'boolean') cfg.ascii = savedCfg.ascii;
+            if (savedCfg.density === 0 || savedCfg.density === 1 || savedCfg.density === 2) cfg.density = savedCfg.density;
+            if (savedCfg.speed === 0 || savedCfg.speed === 1 || savedCfg.speed === 2) cfg.speed = savedCfg.speed;
+          }
+        }
+      } catch (e) {}
+
+      function save() {
+        try { localStorage.setItem('triuzed_winter', JSON.stringify(cfg)); } catch (e) {}
+      }
+
+      // Слой со снежинками (контейнер — чтобы можно было пересоздавать снег при смене настроек)
+      var snowLayer = document.createElement('div');
+      snowLayer.className = 'snow-layer';
+      document.body.appendChild(snowLayer);
+
+      var CHARS_FULL = ['*', '*', '.', '+', '\u2744'];
+      var CHARS_ASCII = ['*', '*', '.', '+'];
+
+      function buildSnow() {
+        while (snowLayer.firstChild) snowLayer.removeChild(snowLayer.firstChild);
+        if (!cfg.snow) return;
+        var base = vw < 600 ? 25 : 45;
+        var count = Math.round(base * [0.4, 1, 1.8][cfg.density]);
+        var chars = cfg.ascii ? CHARS_ASCII : CHARS_FULL;
+        var speedF = [1.7, 1, 0.55][cfg.speed];
+        for (var i = 0; i < count; i++) {
+          var f = document.createElement('div');
+          f.className = 'snowflake';
+          setText(f, chars[Math.floor(Math.random() * chars.length)]);
+          f.style.left = (Math.random() * 100) + '%';
+          f.style.fontSize = (10 + Math.random() * 14) + 'px';
+          f.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+          if (animOK) {
+            f.style.animationDuration = ((6 + Math.random() * 10) * speedF) + 's';
+            f.style.animationDelay = (-Math.random() * 16) + 's';
+          } else {
+            // Без анимаций — раскладываем снежинки по экрану статично
+            f.style.top = (Math.random() * 100) + '%';
+          }
+          snowLayer.appendChild(f);
         }
       }
-      g.innerHTML = html;
-      document.body.appendChild(g);
+
+      // ASCII-гирлянда: -o-O-*- в моноширинном шрифте, лампочки мигают
+      var colors = ['#ff5a5a', '#ffd93b', '#5aff6c', '#5ab8ff', '#c86cff'];
+      var bulbChars = ['o', 'O', '*', '@'];
+      var garland = document.createElement('div');
+      garland.className = 'garland';
+      (function () {
+        var step = Math.max(Math.floor(vw / 24), 20);
+        var html = '';
+        for (var j = 0; j < step; j++) {
+          if (j % 2 === 0) {
+            html += '<span class="wire">-</span>';
+          } else {
+            var c = colors[(j >> 1) % colors.length];
+            var ch = bulbChars[Math.floor(Math.random() * bulbChars.length)];
+            html += '<span class="ascii-bulb" style="color:' + c + ';animation-delay:' + ((j >> 1) % 3 * 0.4) + 's">' + ch + '</span>';
+          }
+        }
+        garland.innerHTML = html;
+      })();
+      document.body.appendChild(garland);
+
+      // Панель «Настройки зимы» — показывается только зимой
+      var sT = document.getElementById('snowToggle');
+      var gT = document.getElementById('garlandToggle');
+      var bT = document.getElementById('blinkToggle');
+      var aT = document.getElementById('asciiToggle');
+      var dSel = document.getElementById('snowDensity');
+      var spSel = document.getElementById('snowSpeed');
+      var rBtn = document.getElementById('winterReset');
+      if (card) card.style.display = '';
+
+      function applyAll() {
+        setCls(document.body, 'no-snow', !cfg.snow);
+        setCls(document.body, 'no-garland', !cfg.garland);
+        setCls(document.body, 'no-blink', !cfg.blink);
+        buildSnow();
+        save();
+      }
+
+      function syncUI() {
+        if (sT) sT.checked = cfg.snow;
+        if (gT) gT.checked = cfg.garland;
+        if (bT) bT.checked = cfg.blink;
+        if (aT) aT.checked = cfg.ascii;
+        if (dSel) dSel.value = String(cfg.density);
+        if (spSel) spSel.value = String(cfg.speed);
+      }
+
+      if (sT) on(sT, 'change', function () { cfg.snow = sT.checked; applyAll(); });
+      if (gT) on(gT, 'change', function () { cfg.garland = gT.checked; applyAll(); });
+      if (bT) on(bT, 'change', function () { cfg.blink = bT.checked; applyAll(); });
+      if (aT) on(aT, 'change', function () { cfg.ascii = aT.checked; buildSnow(); save(); });
+      if (dSel) on(dSel, 'change', function () {
+        var v = parseInt(dSel.value, 10);
+        cfg.density = (v === 0 || v === 1 || v === 2) ? v : 1;
+        applyAll();
+      });
+      if (spSel) on(spSel, 'change', function () {
+        var v = parseInt(spSel.value, 10);
+        cfg.speed = (v === 0 || v === 1 || v === 2) ? v : 1;
+        applyAll();
+      });
+      if (rBtn) on(rBtn, 'click', function () {
+        cfg = defaults();
+        try { localStorage.removeItem('triuzed_winter'); } catch (e) {}
+        syncUI();
+        applyAll();
+      });
+
+      syncUI();
+      applyAll();
     })();
   </script>
 
   <script>
-    // ===== Отсчёт до Нового года: 24 стиля + генератор кода для вставки =====
+    // ===== Отсчёт до Нового года: 25 стилей + генератор кода для вставки =====
     (function () {
       // Стили: css применяется и на сайте, и включается в код для вставки
       var STYLES = [
+        { id: 'glass',     name: 'Стекло (Aero)',
+          css: '.glass{background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#0c3a66;box-shadow:0 6px 24px rgba(0,25,70,.28),inset 0 1px 0 rgba(255,255,255,.9)}.glass .ny-num{text-shadow:0 1px 2px rgba(255,255,255,.95)}.glass .ny-cap{color:#2c5b8f}' },
         { id: 'classic',   name: '90-е (жёлто-красный)',
-          css: '.classic{background:#000;border:3px ridge #c0c0c0}.classic .ny-num{color:#ff0;text-shadow:2px 2px 0 #f00}.classic .ny-cap{color:#fff}' },
+          css: '.classic{background:#000;border:3px ridge #c0c0c0;font-family:"Comic Sans MS","Comic Sans",cursive}.classic .ny-num{color:#ff0;text-shadow:2px 2px 0 #f00}.classic .ny-cap{color:#fff}' },
         { id: 'terminal',  name: 'Терминал (зелёный)',
-          css: '.terminal{background:#000;border:2px solid #0f0}.terminal .ny-num{color:#0f0;text-shadow:0 0 8px #0f0}.terminal .ny-cap{color:#0a0}' },
+          css: '.terminal{background:#000;border:2px solid #0f0;font-family:"Courier New",Courier,monospace}.terminal .ny-num{color:#0f0;text-shadow:0 0 8px #0f0}.terminal .ny-cap{color:#0a0}' },
         { id: 'amber',     name: 'Янтарный терминал',
-          css: '.amber{background:#100800;border:2px solid #ffa500}.amber .ny-num{color:#ffb000;text-shadow:0 0 8px #a50}.amber .ny-cap{color:#c80}' },
+          css: '.amber{background:#100800;border:2px solid #ffa500;font-family:"Courier New",Courier,monospace}.amber .ny-num{color:#ffb000;text-shadow:0 0 8px #a50}.amber .ny-cap{color:#c80}' },
         { id: 'matrix',    name: 'Матрица',
-          css: '.matrix{background:#000;border:2px solid #050}.matrix .ny-num{color:#0f0;text-shadow:0 0 12px #0f0,0 0 24px #0f0}.matrix .ny-cap{color:#090}' },
+          css: '.matrix{background:#000;border:2px solid #050;font-family:"Courier New",Courier,monospace}.matrix .ny-num{color:#0f0;text-shadow:0 0 12px #0f0,0 0 24px #0f0}.matrix .ny-cap{color:#090}' },
         { id: 'neon-pink', name: 'Неон (розовый)',
           css: '.neon-pink{background:#12001a;border:2px solid #f3c}.neon-pink .ny-num{color:#ff5ce1;text-shadow:0 0 10px #f3c,0 0 20px #f3c}.neon-pink .ny-cap{color:#c9a6d9}' },
         { id: 'neon-blue', name: 'Неон (синий)',
@@ -314,9 +614,9 @@
         { id: 'lcd',       name: 'ЖК-дисплей',
           css: '.lcd{background:#9aa07a;border:3px inset #556;letter-spacing:3px}.lcd .ny-num{color:#1a1c10}.lcd .ny-cap{color:#3a3d26}' },
         { id: 'pixel',     name: 'Пиксель',
-          css: '.pixel{background:#000;border:3px solid #fff;image-rendering:pixelated}.pixel .ny-num{color:#fff;text-shadow:3px 3px 0 #888;font-size:1.6rem;letter-spacing:2px}.pixel .ny-cap{color:#888}' },
+          css: '.pixel{background:#000;border:3px solid #fff;image-rendering:pixelated;font-family:"Courier New",Courier,monospace}.pixel .ny-num{color:#fff;text-shadow:3px 3px 0 #888;font-size:1.6rem;letter-spacing:2px}.pixel .ny-cap{color:#888}' },
         { id: 'win95',     name: 'Windows 95',
-          css: '.win95{background:#c0c0c0;border:3px outset #fff;border-radius:0;padding:4px 10px}.win95 .ny-num{color:#000080}.win95 .ny-cap{color:#000;background:#c0c0c0}' },
+          css: '.win95{background:#c0c0c0;border:3px outset #fff;border-radius:0;padding:4px 10px;font-family:"MS Sans Serif",Tahoma,sans-serif}.win95 .ny-num{color:#000080}.win95 .ny-cap{color:#000;background:#c0c0c0}' },
         { id: 'nixie',     name: 'Газоразрядные лампы',
           css: '.nixie{background:#0a0600;border:4px groove #652}.nixie .ny-num{color:#ff9d45;text-shadow:0 0 12px #f80,0 0 24px #a50}.nixie .ny-cap{color:#972}' },
         { id: 'xmas',      name: 'Рождество',
@@ -363,10 +663,10 @@
       function buildEmbed(st) {
         return '<!-- Отсчёт до Нового года: TriuzedNetwork -->\n'
           + '<style>' + st.css + '\n'
-          + '.ny-timer{display:inline-flex;gap:8px;font-family:"Courier New",monospace;padding:10px 14px;border-radius:4px}'
+          + '.ny-timer{display:inline-flex;gap:8px;font-family:"Segoe UI",Arial,sans-serif;padding:12px 16px;border-radius:8px;user-select:none}'
           + '.ny-cell{min-width:62px;text-align:center}'
-          + '.ny-num{font-size:2rem;font-weight:bold;line-height:1.1}'
-          + '.ny-cap{font-size:10px;letter-spacing:2px;margin-top:3px}'
+          + '.ny-num{font-size:2rem;font-weight:600;line-height:1.05}'
+          + '.ny-cap{font-size:10px;letter-spacing:2px;margin-top:4px}'
           + '</style>\n'
           + '<div class="ny-timer ' + st.id + '" id="nyTimer">\n'
           + '  <div class="ny-cell"><div class="ny-num" data-u="d">--</div><div class="ny-cap">ДНЕЙ</div></div>\n'
@@ -391,8 +691,13 @@
         STYLES.forEach(function (s) { timer.classList.remove(s.id); });
         timer.classList.add(st.id);
         embed.value = buildEmbed(st);
+        try { localStorage.setItem('triuzed_cd_style', select.value); } catch (e) {}
       }
       select.addEventListener('change', applyStyle);
+      // Восстанавливаем последний выбранный стиль
+      var saved = null;
+      try { saved = localStorage.getItem('triuzed_cd_style'); } catch (e) {}
+      if (saved !== null && +saved >= 0 && +saved < STYLES.length) select.value = saved;
       applyStyle();
     })();
   </script>
@@ -401,7 +706,10 @@
     // ===== Счётчик посещений (localStorage, без сервера) =====
     (function () {
       var KEY = 'triuzed_visits';
-      var visits = parseInt(localStorage.getItem(KEY) || '0', 10) + 1;
+      var visits = 1;
+      try {
+        visits = parseInt(localStorage.getItem(KEY) || '0', 10) + 1;
+      } catch (e) {}
       try { localStorage.setItem(KEY, String(visits)); } catch (e) {}
       var str = ('000000' + visits).slice(-6);
       var box = document.getElementById('hitCounter');
